@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base theme -->
+    <style name="Theme.TikTokGlass" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/ios_blue</item>
+        <item name="colorPrimaryContainer">@color/ios_blue</item>
+        <item name="colorSecondary">@color/ios_purple</item>
+        <item name="colorSecondaryContainer">@color/ios_purple</item>
+        <item name="colorTertiary">@color/ios_green</item>
+        <item name="colorTertiaryContainer">@color/ios_green</item>
+        <item name="colorSurface">@color/surface_container_light</item>
+        <item name="colorSurfaceVariant">@color/surface_container_high_light</item>
+        <item name="colorOnSurface">@color/tiktok_black</item>
+        <item name="colorOnSurfaceVariant">@color/tiktok_black</item>
+        <item name="colorOutline">@color/glass_border_light</item>
+        <item name="colorOutlineVariant">@color/glass_border_light</item>
+        <item name="colorBackground">@color/surface_container_light</item>
+        <item name="colorOnBackground">@color/tiktok_black</item>
+        <item name="colorError">@color/ios_red</item>
+        <item name="colorErrorContainer">#FFDAD6</item>
+        
+        <!-- Window flags for edge-to-edge -->
+        <item name="android:windowTranslucentStatus">true</item>
+        <item name="android:windowTranslucentNavigation">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        
+        <!-- Custom attributes -->
+        <item name="glassCornerRadius">28dp</item>
+        <item name="glassPillCornerRadius">100dp</item>
+        <item name="glassBlurRadius">20dp</item>
+        <item name="glassTintIntensity">0.12</item>
+    </style>
+    
+    <!-- No Action Bar variant -->
+    <style name="Theme.TikTokGlass.NoActionBar" parent="Theme.TikTokGlass">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+    
+    <!-- Splash theme -->
+    <style name="Theme.TikTokGlass.Splash" parent="Theme.TikTokGlass">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+</resources>

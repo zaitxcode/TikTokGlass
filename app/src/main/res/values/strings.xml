@@ -1,0 +1,104 @@
+<resources>
+    <string name="app_name">TikTokGlass</string>
+    <string name="settings_title">Settings</string>
+    
+    <!-- Glass Effect Settings -->
+    <string name="pref_blur_radius">Blur Radius</string>
+    <string name="pref_blur_radius_summary">Adjust the intensity of the glass blur effect</string>
+    <string name="pref_tint_intensity">Tint Intensity</string>
+    <string name="pref_tint_intensity_summary">Adjust the color tint overlay intensity</string>
+    <string name="pref_glass_alpha">Glass Opacity</string>
+    <string name="pref_glass_alpha_summary">Adjust the overall transparency of the glass</string>
+    <string name="pref_corner_radius">Corner Radius</string>
+    <string name="pref_corner_radius_summary">Adjust the rounded corner radius of glass elements</string>
+    <string name="pref_specular_intensity">Specular Highlights</string>
+    <string name="pref_specular_intensity_summary">Adjust the intensity of light reflections on glass</string>
+    <string name="pref_shadow_elevation">Shadow Elevation</string>
+    <string name="pref_shadow_elevation_summary">Adjust the depth shadow under glass elements</string>
+    
+    <!-- Bottom Bar Settings -->
+    <string name="pref_pill_style">Pill Style</string>
+    <string name="pref_pill_style_summary">Choose the bottom bar style</string>
+    <string name="pref_shrink_on_scroll">Shrink on Scroll</string>
+    <string name="pref_shrink_on_scroll_summary">Automatically shrink the bar when scrolling down</string>
+    <string name="pref_drag_to_switch">Drag to Switch Tabs</string>
+    <string name="pref_drag_to_switch_summary">Drag the pill indicator to switch between tabs</string>
+    <string name="pref_haptic_feedback">Haptic Feedback</string>
+    <string name="pref_haptic_feedback_summary">Vibrate on tab selection and drag interactions</string>
+    <string name="pref_animation_speed">Animation Speed</string>
+    <string name="pref_animation_speed_summary">Adjust the speed of all animations</string>
+    
+    <!-- Theme Settings -->
+    <string name="pref_theme_mode">Theme Mode</string>
+    <string name="pref_theme_mode_summary">Select the app theme</string>
+    <string name="pref_accent_color">Accent Color</string>
+    <string name="pref_accent_color_summary">Choose the accent color for selected tabs</string>
+    <string name="pref_custom_tint">Custom Tint Color</string>
+    <string name="pref_custom_tint_summary">Enable custom glass tint color</string>
+    <string name="pref_wallpaper_colors">Wallpaper Colors</string>
+    <string name="pref_wallpaper_colors_summary">Extract colors from wallpaper for glass tint</string>
+    
+    <!-- TikTok/Douyin Specific -->
+    <string name="pref_tiktok_tab_style">TikTok Global Tab Style</string>
+    <string name="pref_tiktok_tab_style_summary">Choose tab layout for TikTok Global</string>
+    <string name="pref_douyin_tab_style">Douyin Tab Style</string>
+    <string name="pref_douyin_tab_style_summary">Choose tab layout for Douyin</string>
+    <string name="pref_hide_native_bar">Hide Native Bottom Bar</string>
+    <string name="pref_hide_native_bar_summary">Completely hide the original bottom navigation bar</string>
+    <string name="pref_video_container_glass">Video Container Glass</string>
+    <string name="pref_video_container_glass_summary">Apply glass effect to video feed containers</string>
+    <string name="pref_toolbar_glass">Toolbar Glass</string>
+    <string name="pref_toolbar_glass_summary">Apply glass effect to top toolbar</string>
+    <string name="pref_interaction_bar_glass">Interaction Bar Glass</string>
+    <string name="pref_interaction_bar_glass_summary">Apply glass effect to like/comment/share bar</string>
+    
+    <!-- Actions -->
+    <string name="pref_restart_app">Restart TikTok/Douyin</string>
+    <string name="pref_restart_app_summary">Restart the target app to apply changes</string>
+    <string name="pref_reset_defaults">Reset to Defaults</string>
+    <string name="pref_reset_defaults_summary">Reset all settings to default values</string>
+    
+    <!-- About -->
+    <string name="pref_version">Version</string>
+    <string name="pref_requires">Requirements</string>
+    <string name="pref_disclaimer">Disclaimer</string>
+    <string name="pref_disclaimer_text">TikTokGlass is not affiliated with TikTok, ByteDance, or Meta. Use at your own risk.</string>
+    
+    <!-- Pill Style Options -->
+    <string-array name="pill_style_options">
+        <item>Auto (Tablet=Bar, Phone=Pill)</item>
+        <item>Always Pill</item>
+        <item>Always Bar</item>
+    </string-array>
+    <string-array name="pill_style_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    
+    <!-- Theme Mode Options -->
+    <string-array name="theme_mode_options">
+        <item>System</item>
+        <item>Light</item>
+        <item>Dark</item>
+        <item>AMOLED</item>
+    </string-array>
+    <string-array name="theme_mode_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    
+    <!-- Tab Style Options -->
+    <string-array name="tab_style_options">
+        <item>Default</item>
+        <item>Compact</item>
+        <item>Minimal</item>
+    </string-array>
+    <string-array name="tab_style_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+</resources>

@@ -5,7 +5,6 @@ import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.datastore.core.DataStore
-import com.zaitxcode.tiktokglass.module.TikTokGlassModule
 import com.zaitxcode.tiktokglass.ui.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +21,7 @@ class TikTokGlassApplication : Application() {
         // Initialize settings repository using the extension property
         SettingsRepository.initialize(this.dataStore, this)
         
-        // Register the Xposed module hook
-        TikTokGlassModule.register()
+        // Module registration is handled automatically by @XposedModule annotation
+        // No manual registration needed
     }
 }

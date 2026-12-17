@@ -1,0 +1,28 @@
+# Gradle files
+.gradle/
+build/
+app/build/
+*.iml
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Log/OS files
+*.log
+.DS_Store
+
+# Java/IDE
+*.class
+*.hprof
+*.keystore
+
+# Android
+*.apk
+*.aab
+*.ap_
+*.dex
+*.so
+
+# Generated
+generated/
+out/

@@ -3,25 +3,22 @@ package com.zaitxcode.tiktokglass.module
 import android.util.Log
 import com.zaitxcode.tiktokglass.hooks.TikTokHooks
 import com.zaitxcode.tiktokglass.hooks.DouyinHooks
-import com.zaitxcode.tiktokglass.utils.PackageUtils
-import de.robv.android.xposed.callbacks.XC_LoadPackage
+import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 
-object TikTokGlassModule : XposedModuleInterface {
+class TikTokGlassModule : XposedModule() {
 
-    private const val TAG = "TikTokGlass"
+    companion object {
+        private const val TAG = "TikTokGlass"
 
-    // TikTok Global package names
-    private val TIKTOK_PACKAGES = setOf(
-        "com.zhiliaoapp.musically",           // TikTok Global
-        "com.ss.android.ugc.trill",           // TikTok US/Global (old)
-        "com.ss.android.ugc.aweme",           // Douyin (China mainland)
-        "com.ss.android.ugc.aweme.lite",      // Douyin Lite
-        "com.ss.android.ugc.aweme.speed"      // Douyin Speed
-    )
-
-    fun register() {
-        Log.i(TAG, "TikTokGlass module registered")
+        // TikTok Global package names
+        val TIKTOK_PACKAGES = setOf(
+            "com.zhiliaoapp.musically",           // TikTok Global
+            "com.ss.android.ugc.trill",           // TikTok US/Global (old)
+            "com.ss.android.ugc.aweme",           // Douyin (China mainland)
+            "com.ss.android.ugc.aweme.lite",      // Douyin Lite
+            "com.ss.android.ugc.aweme.speed"      // Douyin Speed
+        )
     }
 
     override fun onPackageLoaded(param: XposedModuleInterface.PackageLoadedParam) {
@@ -35,24 +32,18 @@ object TikTokGlassModule : XposedModuleInterface {
         try {
             Log.i(TAG, "TikTokGlass: Hooking $packageName")
             
-            // Convert libxposed param to our XC_LoadPackage
-            val lpparam = XC_LoadPackage(
-                param.packageName,
-                param.getDefaultClassLoader(),
-                param.isFirstPackage()
-            )
-            
+            // Pass libxposed PackageLoadedParam directly to hooks, along with XposedInterface (this)
             when (packageName) {
                 "com.zhiliaoapp.musically", 
                 "com.ss.android.ugc.trill" -> {
                     // TikTok Global
-                    TikTokHooks.hook(lpparam)
+                    TikTokHooks.hook(param, this)
                 }
                 "com.ss.android.ugc.aweme",
                 "com.ss.android.ugc.aweme.lite",
                 "com.ss.android.ugc.aweme.speed" -> {
                     // Douyin (China)
-                    DouyinHooks.hook(lpparam)
+                    DouyinHooks.hook(param, this)
                 }
             }
             

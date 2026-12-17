@@ -1,29 +1,26 @@
 package com.zaitxcode.tiktokglass
 
 import android.app.Application
-import androidx.datastore.preferences.core.preferencesDataStore
+import android.content.Context
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStore
+import androidx.datastore.core.DataStore
 import com.zaitxcode.tiktokglass.module.TikTokGlassModule
 import com.zaitxcode.tiktokglass.ui.settings.SettingsRepository
-import org.lsposed.lspapi.LSPosed
-import org.lsposed.lspapi.LSPosedModule
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
-class TikTokGlassApplication : Application(), LSPosedModule {
+// Extension property for DataStore
+val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "tiktokglass_prefs")
 
-    companion object {
-        private const val DATASTORE_NAME = "tiktokglass_prefs"
-        val dataStore by lazy { 
-            preferencesDataStore(name = DATASTORE_NAME) 
-        }
-    }
+class TikTokGlassApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
         
-        // Initialize LSPosed module
-        LSPosed.init(this)
-        
-        // Initialize settings repository
-        SettingsRepository.initialize(dataStore, this)
+        // Initialize settings repository using the extension property
+        SettingsRepository.initialize(this.dataStore, this)
         
         // Register the Xposed module hook
         TikTokGlassModule.register()

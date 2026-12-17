@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import com.zaitxcode.tiktokglass.glass.FloatingGlassBottomBar
 import com.zaitxcode.tiktokglass.utils.PackageUtils
-import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.callbacks.XC_LoadPackage
 
@@ -69,9 +68,9 @@ object BottomBarReplacementHooks {
             hookTabSelection(classLoader, isDouyin)
             
             isHooked = true
-            XposedBridge.log("$TAG: Bottom bar replacement hooks applied (douyin=$isDouyin)")
+            Log.i(TAG, "Bottom bar replacement hooks applied (douyin=$isDouyin)")
         } catch (e: Exception) {
-            XposedBridge.log("$TAG: Error hooking bottom bar: ${e.message}")
+            Log.e(TAG, "Error hooking bottom bar: ${e.message}")
             e.printStackTrace()
         }
     }
@@ -81,34 +80,40 @@ object BottomBarReplacementHooks {
             val mainActivityClass = classLoader.loadClass(TIKTOK_MAIN_ACTIVITY)
             
             // Hook onCreate to inject our glass bottom bar
-            XposedHelpers.findAndHookMethod(mainActivityClass, "onCreate", android.os.Bundle::class.java) { param ->
-                val activity = param.thisObject as Activity
-                currentActivity = activity
-                
-                // Wait for layout to be ready, then inject
-                activity.window.decorView.post {
-                    injectGlassBottomBar(activity)
-                }
-                
-                // Apply window flags for edge-to-edge glass
-                activity.window.apply {
-                    addFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
-                    addFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
-                    decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or 
-                        View.SYSTEM_UI_FLAG_LAYOUT_STABLE or 
-                        View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                }
-            }
+            XposedHelpers.findAndHookMethod(mainActivityClass, "onCreate", android.os.Bundle::class.java,
+                object : XposedHelpers.XC_MethodHook() {
+                    override fun beforeHookedMethod(param: XposedHelpers.MethodHookParam) {
+                        val activity = param.thisObject as Activity
+                        currentActivity = activity
+                        
+                        // Wait for layout to be ready, then inject
+                        activity.window.decorView.post {
+                            injectGlassBottomBar(activity)
+                        }
+                        
+                        // Apply window flags for edge-to-edge glass
+                        activity.window.apply {
+                            addFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+                            addFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
+                            decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or 
+                                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or 
+                                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        }
+                    }
+                })
             
             // Hook onDestroy to cleanup
-            XposedHelpers.findAndHookMethod(mainActivityClass, "onDestroy") { param ->
-                cleanupGlassBottomBar()
-                currentActivity = null
-            }
+            XposedHelpers.findAndHookMethod(mainActivityClass, "onDestroy",
+                object : XposedHelpers.XC_MethodHook() {
+                    override fun beforeHookedMethod(param: XposedHelpers.MethodHookParam) {
+                        cleanupGlassBottomBar()
+                        currentActivity = null
+                    }
+                })
             
-            XposedBridge.log("$TAG: MainActivity hooked")
+            Log.i(TAG, "MainActivity hooked")
         } catch (e: Exception) {
-            XposedBridge.log("$TAG: MainActivity hook failed: ${e.message}")
+            Log.e(TAG, "MainActivity hook failed: ${e.message}")
         }
     }
 
@@ -124,24 +129,33 @@ object BottomBarReplacementHooks {
                 val clazz = classLoader.loadClass(className)
                 
                 // Hide the native bottom bar by making it invisible/gone
-                XposedHelpers.findAndHookMethod(clazz, "onLayout", Boolean::class.java, Int::class.java, Int::class.java, Int::class.java, Int::class.java) { param ->
-                    val nativeBar = param.thisObject as View
-                    // Hide native bar but keep it in hierarchy for touch handling
-                    nativeBar.visibility = View.INVISIBLE
-                    nativeBar.alpha = 0f
-                }
+                XposedHelpers.findAndHookMethod(clazz, "onLayout", Boolean::class.java, Int::class.java, Int::class.java, Int::class.java, Int::class.java,
+                    object : XposedHelpers.XC_MethodHook() {
+                        override fun beforeHookedMethod(param: XposedHelpers.MethodHookParam) {
+                            val nativeBar = param.thisObject as View
+                            // Hide native bar but keep it in hierarchy for touch handling
+                            nativeBar.visibility = View.INVISIBLE
+                            nativeBar.alpha = 0f
+                        }
+                    })
                 
                 // Also hook setVisibility to keep it hidden
-                XposedHelpers.findAndHookMethod(clazz, "setVisibility", Int::class.java) { param ->
-                    if (param.args[0] as Int == View.VISIBLE) {
-                        param.setResult(null) // Prevent showing
-                    }
-                }
+                XposedHelpers.findAndHookMethod(clazz, "setVisibility", Int::class.java,
+                    object : XposedHelpers.XC_MethodHook() {
+                        override fun beforeHookedMethod(param: XposedHelpers.MethodHookParam) {
+                            if (param.args[0] as Int == View.VISIBLE) {
+                                // Prevent showing by setting visibility to INVISIBLE
+                                val nativeBar = param.thisObject as View
+                                nativeBar.visibility = View.INVISIBLE
+                                nativeBar.alpha = 0f
+                            }
+                        }
+                    })
                 
-                XposedBridge.log("$TAG: Hidden native bottom bar: $className")
+                Log.i(TAG, "Hidden native bottom bar: $className")
                 break
             } catch (e: Exception) {
-                XposedBridge.log("$TAG: Native bar class $className not found: ${e.message}")
+                Log.e(TAG, "Native bar class $className not found: ${e.message}")
             }
         }
     }
@@ -150,33 +164,39 @@ object BottomBarReplacementHooks {
         try {
             val feedPagerClass = classLoader.loadClass(FEED_VIEW_PAGER)
             
-            XposedHelpers.findAndHookMethod(feedPagerClass, "onPageScrolled", Int::class.java, Float::class.java, Int::class.java) { param ->
-                val position = param.args[0] as Int
-                val offset = param.args[1] as Float
-                val offsetPixels = param.args[2] as Int
-                
-                // Detect scroll direction and notify glass bar
-                GlassScrollController.onFeedScroll(position, offset, offsetPixels)
-            }
+            XposedHelpers.findAndHookMethod(feedPagerClass, "onPageScrolled", Int::class.java, Float::class.java, Int::class.java,
+                object : XposedHelpers.XC_MethodHook() {
+                    override fun beforeHookedMethod(param: XposedHelpers.MethodHookParam) {
+                        val position = param.args[0] as Int
+                        val offset = param.args[1] as Float
+                        val offsetPixels = param.args[2] as Int
+                        
+                        // Detect scroll direction and notify glass bar
+                        GlassScrollController.onFeedScroll(position, offset, offsetPixels)
+                    }
+                })
             
-            XposedBridge.log("$TAG: FeedViewPager scroll hooked")
+            Log.i(TAG, "FeedViewPager scroll hooked")
         } catch (e: Exception) {
-            XposedBridge.log("$TAG: FeedViewPager hook failed: ${e.message}")
+            Log.e(TAG, "FeedViewPager hook failed: ${e.message}")
         }
 
         // Also try FeedContainer for Douyin
         try {
             val feedContainerClass = classLoader.loadClass(FEED_CONTAINER)
-            XposedHelpers.findAndHookMethod(feedContainerClass, "onScrollChanged", Int::class.java, Int::class.java, Int::class.java, Int::class.java) { param ->
-                val scrollX = param.args[0] as Int
-                val scrollY = param.args[1] as Int
-                val oldScrollX = param.args[2] as Int
-                val oldScrollY = param.args[3] as Int
-                
-                val isScrollingDown = scrollY > oldScrollY
-                GlassScrollController.onContainerScroll(scrollY, isScrollingDown)
-            }
-            XposedBridge.log("$TAG: FeedContainer scroll hooked")
+            XposedHelpers.findAndHookMethod(feedContainerClass, "onScrollChanged", Int::class.java, Int::class.java, Int::class.java, Int::class.java,
+                object : XposedHelpers.XC_MethodHook() {
+                    override fun beforeHookedMethod(param: XposedHelpers.MethodHookParam) {
+                        val scrollX = param.args[0] as Int
+                        val scrollY = param.args[1] as Int
+                        val oldScrollX = param.args[2] as Int
+                        val oldScrollY = param.args[3] as Int
+                        
+                        val isScrollingDown = scrollY > oldScrollY
+                        GlassScrollController.onContainerScroll(scrollY, isScrollingDown)
+                    }
+                })
+            Log.i(TAG, "FeedContainer scroll hooked")
         } catch (e: Exception) {
             // FeedContainer might not exist
         }
@@ -205,11 +225,14 @@ object BottomBarReplacementHooks {
                 
                 for (methodName in methodNames) {
                     try {
-                        XposedHelpers.findAndHookMethod(clazz, methodName, Int::class.java) { param ->
-                            val tabIndex = param.args[0] as Int
-                            glassBottomBar?.selectTab(tabIndex, animate = true)
-                        }
-                        XposedBridge.log("$TAG: Hooked tab selection: $className.$methodName")
+                        XposedHelpers.findAndHookMethod(clazz, methodName, Int::class.java,
+                            object : XposedHelpers.XC_MethodHook() {
+                                override fun beforeHookedMethod(param: XposedHelpers.MethodHookParam) {
+                                    val tabIndex = param.args[0] as Int
+                                    glassBottomBar?.selectTab(tabIndex, animate = true)
+                                }
+                            })
+                        Log.i(TAG, "Hooked tab selection: $className.$methodName")
                         break
                     } catch (e: Exception) {
                         // Method not found, try next
@@ -227,7 +250,7 @@ object BottomBarReplacementHooks {
             val contentRoot = decorView.findViewById<ViewGroup>(android.R.id.content)
             
             if (contentRoot == null) {
-                XposedBridge.log("$TAG: Content root not found")
+                Log.e(TAG, "Content root not found")
                 return
             }
             
@@ -252,9 +275,9 @@ object BottomBarReplacementHooks {
             // Bring to front to ensure it's above native bar
             glassBottomBar!!.bringToFront()
             
-            XposedBridge.log("$TAG: Glass bottom bar injected successfully")
+            Log.i(TAG, "Glass bottom bar injected successfully")
         } catch (e: Exception) {
-            XposedBridge.log("$TAG: Failed to inject glass bottom bar: ${e.message}")
+            Log.e(TAG, "Failed to inject glass bottom bar: ${e.message}")
             e.printStackTrace()
         }
     }
@@ -283,7 +306,7 @@ object BottomBarReplacementHooks {
                 }
             }
         } catch (e: Exception) {
-            XposedBridge.log("$TAG: Failed to sync native tab: ${e.message}")
+            Log.e(TAG, "Failed to sync native tab: ${e.message}")
         }
     }
 }

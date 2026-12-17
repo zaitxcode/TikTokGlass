@@ -4,48 +4,29 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.Column
-import androidx.compose.material3.Text
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.Alignment.CenterVertically
-import androidx.compose.ui.graphics.Color.Companion.White
+import androidx.compose.ui.platform.LocalContext
 import com.zaitxcode.tiktokglass.R
 import com.zaitxcode.tiktokglass.ui.settings.SettingsActivity
+import com.zaitxcode.tiktokglass.ui.theme.TikTokGlassTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
@@ -56,7 +37,7 @@ class MainActivity : ComponentActivity() {
             TikTokGlassTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.surface
+                    color = MaterialTheme.colorScheme.surface
                 ) {
                     MainScreen()
                 }
@@ -75,9 +56,9 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainScreen() {
-    val scrollState = remember { androidx.compose.foundation.gestures.ScrollState(0) }
+    val context = LocalContext.current
     
-    androidx.compose.foundation.layout.Column(
+    Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -86,11 +67,11 @@ fun MainScreen() {
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center
         ) {
-            androidx.compose.foundation.layout.Column(
+            Column(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // App Icon
-                androidx.compose.ui.res.painterResource(id = R.mipmap.ic_launcher).let { painter ->
+                painterResource(id = R.mipmap.ic_launcher).let { painter ->
                     androidx.compose.foundation.Image(
                         painter = painter,
                         contentDescription = "TikTokGlass",
@@ -99,24 +80,24 @@ fun MainScreen() {
                     )
                 }
                 
-                androidx.compose.material3.Text(
+                Text(
                     text = "TikTokGlass",
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 
-                androidx.compose.material3.Text(
+                Text(
                     text = "iOS 26 Liquid Glass for TikTok & Douyin",
                     fontSize = 16.sp,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
         
         // Feature Cards
         FeatureCard(
-            icon = Palette,
+            icon = Icons.Default.Star,
             title = "Soft Glass Effect",
             description = "iOS 26 style liquid glass with blur, lens refraction, specular highlights, and dynamic tint"
         )
@@ -134,21 +115,24 @@ fun MainScreen() {
         )
         
         FeatureCard(
-            icon = Icons.Default.RestartAlt,
+            icon = Icons.Default.Refresh,
             title = "Live Preview & Restart",
             description = "Tune blur, tint, corner radius, pill style, and more with live preview. One tap to restart app"
         )
         
         // Action Buttons
-        androidx.compose.foundation.layout.Row(
+        Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Button(
-                onClick = { /* Open settings */ },
+                onClick = { 
+                    val intent = Intent(context, SettingsActivity::class.java)
+                    context.startActivity(intent)
+                },
                 modifier = Modifier.weight(1f).height(56.dp),
-                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary
                 )
             ) {
                 Text("Open Settings", fontSize = 16.sp, fontWeight = FontWeight.Medium)
@@ -156,12 +140,11 @@ fun MainScreen() {
             
             Button(
                 onClick = { 
-                    val intent = Intent(LocalContext.current, SettingsActivity::class.java)
-                    LocalContext.current.startActivity(intent)
+                    // Restart app intent or broadcast
                 },
                 modifier = Modifier.weight(1f).height(56.dp),
-                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
                 )
             ) {
                 Text("Restart TikTok", fontSize = 16.sp, fontWeight = FontWeight.Medium)
@@ -169,21 +152,21 @@ fun MainScreen() {
         }
         
         // Status
-        androidx.compose.foundation.layout.Column(
+        Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = "Requires: Android 13+, Root, LSPosed/Vector (API 102)",
                 fontSize = 12.sp,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
             
             Text(
                 text = "Not affiliated with TikTok, ByteDance, or Meta",
                 fontSize = 12.sp,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
         }
@@ -200,21 +183,21 @@ fun FeatureCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 4.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         shape = RoundedCornerShape(16.dp)
     ) {
-        androidx.compose.foundation.layout.Row(
+        Row(
             modifier = Modifier.padding(16.dp),
-            verticalAlignment = CenterVertically
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
-                tint = androidx.compose.material3.MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.primary
             )
             
-            androidx.compose.foundation.layout.Column(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 16.dp),
@@ -224,12 +207,12 @@ fun FeatureCard(
                     text = title,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = description,
                     fontSize = 14.sp,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2
                 )
             }

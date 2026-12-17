@@ -3,5 +3,4 @@
     <include domain="sharedpref" path="." />
     <include domain="database" path="." />
     <exclude domain="sharedpref" path="device_id.xml" />
-    <exclude domain="file" path="cache/" />
 </full-backup-content>

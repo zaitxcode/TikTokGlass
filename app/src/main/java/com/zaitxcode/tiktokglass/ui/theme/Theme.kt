@@ -1,10 +1,14 @@
 package com.zaitxcode.tiktokglass.ui.theme
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography as MaterialTypography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 private val DarkColorScheme = darkColorScheme(
     primary = Color(0xFF007AFF), // iOS Blue
@@ -82,9 +86,27 @@ fun TikTokGlassTheme(
         else -> if (darkTheme) DarkColorScheme else LightColorScheme
     }
     
+    val typography = MaterialTypography(
+        displayLarge = Typography.displayLarge,
+        displayMedium = Typography.displayMedium,
+        displaySmall = Typography.displaySmall,
+        headlineLarge = Typography.headlineLarge,
+        headlineMedium = Typography.headlineMedium,
+        headlineSmall = Typography.headlineSmall,
+        titleLarge = Typography.titleLarge,
+        titleMedium = Typography.titleMedium,
+        titleSmall = Typography.titleSmall,
+        bodyLarge = Typography.bodyLarge,
+        bodyMedium = Typography.bodyMedium,
+        bodySmall = Typography.bodySmall,
+        labelLarge = Typography.labelLarge,
+        labelMedium = Typography.labelMedium,
+        labelSmall = Typography.labelSmall
+    )
+    
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        typography = typography,
         content = content
     )
 }

@@ -10,8 +10,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
 import androidx.annotation.ColorInt
-import androidx.compose.ui.graphics.Color
 import androidx.core.view.ViewCompat
+import com.zaitxcode.tiktokglass.utils.GlassColor
+import com.zaitxcode.tiktokglass.utils.GlassTab
+import com.zaitxcode.tiktokglass.utils.GlassUtils
 import com.zaitxcode.tiktokglass.utils.PackageUtils
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -49,6 +51,7 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
     private var dragStartX = 0f
     private var dragCurrentX = 0f
     private var dragStartIndex = 0
+    private var targetPillPosition = 0f
     
     // Layout dimensions
     private var barHeight = 0
@@ -62,10 +65,10 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
     private var pillCornerRadius = 0f
     
     // Colors (iOS 26 style)
-    private var selectedColor = Color(0xFF000000) // Black for light, White for dark
-    private var unselectedColor = Color(0x80000000) // 50% opacity
-    private var accentColor = Color(0xFF007AFF) // iOS Blue
-    private var glassTintColor = Color(0xFFFFFFFF)
+    private var selectedColor = GlassColor.fromHex(0xFF000000) // Black for light, White for dark
+    private var unselectedColor = GlassColor.fromHex(0x80000000) // 50% opacity
+    private var accentColor = GlassColor.fromHex(0xFF007AFF) // iOS Blue
+    private var glassTintColor = GlassColor.fromHex(0xFFFFFFFF)
     private var glassTintIntensity = 0.12f
     private var blurRadius = 20f
     
@@ -179,9 +182,9 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
                 id = "create",
                 label = "",
                 icon = null, // Plus icon
-                selectedColor = Color(0xFFFFFFFF), // White on colored pill
-                unselectedColor = Color(0xFFFFFFFF),
-                accentColor = Color(0xFF000000) // Black pill for create
+                selectedColor = GlassColor.fromHex(0xFFFFFFFF), // White on colored pill
+                unselectedColor = GlassColor.fromHex(0xFFFFFFFF),
+                accentColor = GlassColor.fromHex(0xFF000000) // Black pill for create
             ),
             GlassTab(
                 id = "inbox",
@@ -311,11 +314,11 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
         )
         
         // Calculate pill position with animation
-        val currentPillIndex = lerp(selectedIndex.toFloat(), targetSelectedIndex.toFloat(), pillAnimProgress)
+        val currentPillIndex = GlassUtils.lerp(selectedIndex.toFloat(), targetSelectedIndex.toFloat(), pillAnimProgress)
         val pillBounds = calculatePillBounds(barBounds, currentPillIndex)
         
         // 1. Draw main glass bar background
-        val currentCornerRadius = lerp(cornerRadius, pillCornerRadius, shrinkAnimProgress)
+        val currentCornerRadius = GlassUtils.lerp(cornerRadius, pillCornerRadius, shrinkAnimProgress)
         glassEngine.renderGlass(canvas, barBounds, currentCornerRadius)
         
         // 2. Draw pill (selected tab indicator)
@@ -374,29 +377,29 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
             val tabCenterY = barBounds.centerY()
             
             // Calculate selection progress (for smooth transitions)
-            val distanceFromPill = abs(index.toFloat() - lerp(selectedIndex.toFloat(), targetSelectedIndex.toFloat(), pillAnimProgress))
-            val selectionProgress = max(0f, 1f - distanceFromPill)
+            val distanceFromPill = GlassUtils.abs(index.toFloat() - GlassUtils.lerp(selectedIndex.toFloat(), targetSelectedIndex.toFloat(), pillAnimProgress))
+            val selectionProgress = GlassUtils.max(0f, 1f - distanceFromPill)
             
             // Interpolate colors
-            val iconColor = interpolateColor(
-                tab.unselectedColor,
-                tab.selectedColor,
+            val iconColor = GlassUtils.interpolateColor(
+                tab.unselectedColor.toArgb(),
+                tab.selectedColor.toArgb(),
                 selectionProgress
             )
-            val labelColor = interpolateColor(
-                tab.unselectedColor,
-                tab.selectedColor,
+            val labelColor = GlassUtils.interpolateColor(
+                tab.unselectedColor.toArgb(),
+                tab.selectedColor.toArgb(),
                 selectionProgress
             )
             
             // Draw icon (skip for create tab which has no label)
             if (tab.icon != null || tab.id != "create") {
-                drawTabIcon(canvas, tab.icon, tabCenterX, tabCenterY - 8.dpToPx(context), iconColor, selectionProgress > 0.5f)
+                drawTabIcon(canvas, tab.icon, tabCenterX, tabCenterY - GlassUtils.dpToPx(context, 8f), GlassColor(iconColor), selectionProgress > 0.5f)
             }
             
             // Draw label (skip for create tab)
             if (tab.label.isNotEmpty()) {
-                drawTabLabel(canvas, tab.label, tabCenterX, tabCenterY + 16.dpToPx(context), labelColor, selectionProgress > 0.5f)
+                drawTabLabel(canvas, tab.label, tabCenterX, tabCenterY + GlassUtils.spToPx(context, 16f), GlassColor(labelColor), selectionProgress > 0.5f)
             }
             
             // Special handling for create tab (center + button)
@@ -408,7 +411,7 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
     
     private fun drawCreateButton(canvas: Canvas, centerX: Float, centerY: Float, progress: Float) {
         // Draw circular create button with glass effect
-        val buttonRadius = lerp(24f, 32f, progress).dpToPx(context)
+        val buttonRadius = GlassUtils.dpToPx(context, GlassUtils.lerp(24f, 32f, progress))
         val buttonBounds = RectF(
             centerX - buttonRadius,
             centerY - buttonRadius,
@@ -421,14 +424,14 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
         
         // Plus icon
         val plusPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color(0xFF000000).toArgb()
-            strokeWidth = 3.dpToPx(context)
+            color = GlassColor.fromHex(0xFF000000).toArgb()
+            strokeWidth = GlassUtils.dpToPx(context, 3f)
             strokeCap = Paint.Cap.ROUND
             isAntiAlias = true
             style = Paint.Style.STROKE
         }
         
-        val plusSize = 16.dpToPx(context)
+        val plusSize = GlassUtils.dpToPx(context, 16f)
         canvas.drawLine(
             centerX - plusSize / 2, centerY,
             centerX + plusSize / 2, centerY,
@@ -446,12 +449,12 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
         icon: Drawable?,
         x: Float,
         y: Float,
-        color: Color,
+        color: GlassColor,
         isSelected: Boolean
     ) {
         icon?.apply {
             setTint(color.toArgb())
-            val size = (if (isSelected) 28 else 24).dpToPx(context)
+            val size = GlassUtils.dpToPx(context, if (isSelected) 28f else 24f)
             setBounds(
                 (x - size / 2f).toInt(),
                 (y - size / 2f).toInt(),
@@ -467,12 +470,12 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
         label: String,
         x: Float,
         y: Float,
-        color: Color,
+        color: GlassColor,
         isSelected: Boolean
     ) {
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = color.toArgb()
-            textSize = (if (isSelected) 12 else 10).spToPx(context)
+            this.color = color.toArgb()
+            textSize = GlassUtils.spToPx(context, if (isSelected) 12f else 10f)
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             textAlign = Paint.Align.CENTER
         }
@@ -488,13 +491,14 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
                 dragCurrentX = event.x
                 dragStartIndex = selectedIndex
                 isDragging = true
+                targetPillPosition = selectedIndex.toFloat()
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
                 if (isDragging) {
                     dragCurrentX = event.x
                     val deltaX = dragCurrentX - dragStartX
-                    val tabWidth = width / tabs.size
+                    val tabWidth = width.toFloat() / tabs.size
                     val tabDelta = deltaX / tabWidth
                     
                     // Update pill position during drag
@@ -507,7 +511,7 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
                 if (isDragging) {
                     isDragging = false
                     // Snap to nearest tab
-                    val newIndex = targetPillPosition.roundToInt().coerceIn(0, tabs.size - 1)
+                    val newIndex = Math.round(targetPillPosition).toInt().coerceIn(0, tabs.size - 1)
                     selectTab(newIndex, animate = true)
                 }
                 return true
@@ -567,7 +571,7 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
      */
     fun setGlassAppearance(
         blurRadius: Float = this.blurRadius,
-        tintColor: Color = this.glassTintColor,
+        tintColor: GlassColor = this.glassTintColor,
         tintIntensity: Float = this.glassTintIntensity,
         isDarkTheme: Boolean = false
     ) {
@@ -582,24 +586,6 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
         invalidate()
     }
     
-    // Helper functions
-    private fun lerp(start: Float, end: Float, progress: Float): Float {
-        return start + (end - start) * progress
-    }
-    
-    private fun interpolateColor(start: Color, end: Color, progress: Float): Color {
-        val r = start.red + (end.red - start.red) * progress
-        val g = start.green + (end.green - start.green) * progress
-        val b = start.blue + (end.blue - start.blue) * progress
-        val a = start.alpha + (end.alpha - start.alpha) * progress
-        return Color(r, g, b, a)
-    }
-    
-    private fun Int.dpToPx(context: Context): Float {
-        return this * context.resources.displayMetrics.density
-    }
-    
-    private fun Int.spToPx(context: Context): Float {
-        return this * context.resources.displayMetrics.scaledDensity
-    }
+    // Helper functions using GlassUtils
+    private fun lerp(start: Float, end: Float, progress: Float): Float = GlassUtils.lerp(start, end, progress)
 }

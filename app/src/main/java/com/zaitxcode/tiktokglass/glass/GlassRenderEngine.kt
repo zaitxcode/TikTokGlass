@@ -7,10 +7,9 @@ import android.renderscript.Allocation
 import android.renderscript.Element
 import android.renderscript.RenderScript
 import android.renderscript.ScriptIntrinsicBlur
-import android.view.View
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.zaitxcode.tiktokglass.utils.GlassColor
+import com.zaitxcode.tiktokglass.utils.GlassTab
+import com.zaitxcode.tiktokglass.utils.GlassUtils
 
 /**
  * Soft Glass Render Engine - iOS 26 Liquid Glass Effect
@@ -67,7 +66,7 @@ class GlassRenderEngine(private val context: Context) {
     
     // Glass state
     private var currentBlurRadius = DEFAULT_BLUR_RADIUS
-    private var currentTintColor = Color(0xFFFFFFFF) // White tint
+    private var currentTintColor = GlassColor.fromHex(0xFFFFFFFF) // White tint
     private var currentTintIntensity = 0.15f
     private var isDarkTheme = false
     private var glassAlpha = 0.85f
@@ -147,6 +146,10 @@ class GlassRenderEngine(private val context: Context) {
         drawTabs(canvas, barBounds, tabs, selectedIndex, pillBounds)
     }
     
+    private fun dpToPx(context: Context, dp: Float): Float = GlassUtils.dpToPx(context, dp)
+    
+    private fun spToPx(context: Context, sp: Float): Float = GlassUtils.spToPx(context, sp)
+    
     /**
      * Render the sliding pill indicator
      */
@@ -187,22 +190,22 @@ class GlassRenderEngine(private val context: Context) {
             val progress = if (isSelected) 1f else 0f
             
             // Interpolate between selected/unselected colors
-            val iconColor = interpolateColor(
-                tab.unselectedColor,
-                tab.selectedColor,
+            val iconColor = GlassUtils.interpolateColor(
+                tab.unselectedColor.toArgb(),
+                tab.selectedColor.toArgb(),
                 progress
             )
-            val labelColor = interpolateColor(
-                tab.unselectedColor,
-                tab.selectedColor,
+            val labelColor = GlassUtils.interpolateColor(
+                tab.unselectedColor.toArgb(),
+                tab.selectedColor.toArgb(),
                 progress
             )
             
             // Draw icon
-            drawTabIcon(canvas, tab.icon, tabCenterX, tabCenterY - 8.dpToPx(), iconColor, isSelected)
+            drawTabIcon(canvas, tab.icon, tabCenterX, tabCenterY - dpToPx(context, 8f), GlassColor(iconColor), isSelected)
             
             // Draw label
-            drawTabLabel(canvas, tab.label, tabCenterX, tabCenterY + 16.dpToPx(), labelColor, isSelected)
+            drawTabLabel(canvas, tab.label, tabCenterX, tabCenterY + spToPx(context, 16f), GlassColor(labelColor), isSelected)
         }
     }
     
@@ -219,10 +222,10 @@ class GlassRenderEngine(private val context: Context) {
             bounds.centerX(),
             bounds.centerY(),
             intArrayOf(
-                Color(0x00FFFFFF).toArgb(), // Transparent
-                Color(0x33FFFFFF).toArgb(), // Subtle white
-                Color(0x11FFFFFF).toArgb(), // Very subtle
-                Color(0x00FFFFFF).toArgb()  // Transparent
+                GlassColor.fromHex(0x00FFFFFF).toArgb(), // Transparent
+                GlassColor.fromHex(0x33FFFFFF).toArgb(), // Subtle white
+                GlassColor.fromHex(0x11FFFFFF).toArgb(), // Very subtle
+                GlassColor.fromHex(0x00FFFFFF).toArgb()  // Transparent
             ),
             floatArrayOf(0f, 0.25f, 0.5f, 1f)
         )
@@ -250,9 +253,9 @@ class GlassRenderEngine(private val context: Context) {
             highlightBounds.centerX(),
             highlightBounds.bottom,
             intArrayOf(
-                Color(0x44FFFFFF).toArgb(),
-                Color(0x11FFFFFF).toArgb(),
-                Color(0x00FFFFFF).toArgb()
+                GlassColor.fromHex(0x44FFFFFF).toArgb(),
+                GlassColor.fromHex(0x11FFFFFF).toArgb(),
+                GlassColor.fromHex(0x00FFFFFF).toArgb()
             ),
             floatArrayOf(0f, 0.6f, 1f),
             Shader.TileMode.CLAMP
@@ -288,8 +291,8 @@ class GlassRenderEngine(private val context: Context) {
             leftEdge.right,
             0f,
             intArrayOf(
-                Color(0x33FFFFFF).toArgb(),
-                Color(0x00FFFFFF).toArgb()
+                GlassColor.fromHex(0x33FFFFFF).toArgb(),
+                GlassColor.fromHex(0x00FFFFFF).toArgb()
             ),
             null,
             Shader.TileMode.CLAMP
@@ -312,8 +315,8 @@ class GlassRenderEngine(private val context: Context) {
             rightEdge.right,
             0f,
             intArrayOf(
-                Color(0x00FFFFFF).toArgb(),
-                Color(0x33FFFFFF).toArgb()
+                GlassColor.fromHex(0x00FFFFFF).toArgb(),
+                GlassColor.fromHex(0x33FFFFFF).toArgb()
             ),
             null,
             Shader.TileMode.CLAMP
@@ -345,11 +348,11 @@ class GlassRenderEngine(private val context: Context) {
         val shadowShader = RadialGradient(
             bounds.centerX(),
             bounds.centerY(),
-            max(bounds.width(), bounds.height()) * 0.7f,
+            GlassUtils.max(bounds.width(), bounds.height()) * 0.7f,
             intArrayOf(
-                Color(0x00000000).toArgb(),
-                Color(0x11000000).toArgb(),
-                Color(0x22000000).toArgb()
+                GlassColor.fromHex(0x00000000).toArgb(),
+                GlassColor.fromHex(0x11000000).toArgb(),
+                GlassColor.fromHex(0x22000000).toArgb()
             ),
             floatArrayOf(0f, 0.7f, 1f),
             Shader.TileMode.CLAMP
@@ -367,7 +370,7 @@ class GlassRenderEngine(private val context: Context) {
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = 0.5f
-            color = Color(0x33FFFFFF).toArgb()
+            color = GlassColor.fromHex(0x33FFFFFF).toArgb()
             isDither = true
         }
         
@@ -397,7 +400,7 @@ class GlassRenderEngine(private val context: Context) {
         
         // Draw blurred backdrop
         val destRect = RectF(bounds)
-        val srcRect = RectF(0f, 0f, blurredBackdrop.width.toFloat(), blurredBackdrop.height.toFloat())
+        val srcRect = Rect(0, 0, blurredBackdrop.width, blurredBackdrop.height)
         glassPaint.alpha = (255 * glassAlpha).toInt()
         canvas.drawBitmap(blurredBackdrop, srcRect, destRect, glassPaint)
         
@@ -434,7 +437,7 @@ class GlassRenderEngine(private val context: Context) {
         blurScript!!.setInput(input)
         blurScript!!.forEach(output)
         
-        val result = Bitmap.createBitmap(bitmap.width, bitmap.height, bitmap.config)
+        val result = Bitmap.createBitmap(bitmap.width, bitmap.height, bitmap.config!!)
         output.copyTo(result)
         
         input.destroy()
@@ -447,7 +450,7 @@ class GlassRenderEngine(private val context: Context) {
         // Simple box blur fallback
         val width = bitmap.width
         val height = bitmap.height
-        val result = Bitmap.createBitmap(width, height, bitmap.config)
+        val result = Bitmap.createBitmap(width, height, bitmap.config!!)
         
         val pixels = IntArray(width * height)
         bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
@@ -459,8 +462,8 @@ class GlassRenderEngine(private val context: Context) {
         // Horizontal pass
         for (y in 0 until height) {
             var sum = 0
-            for (x in -r until min(width, r + 1)) {
-                sum += pixels[y * width + max(0, x)]
+            for (x in -r until GlassUtils.min(width.toFloat(), (r + 1).toFloat()).toInt()) {
+                sum += pixels[y * width + GlassUtils.max(0f, x.toFloat()).toInt()]
             }
             
             for (x in 0 until width) {
@@ -478,8 +481,8 @@ class GlassRenderEngine(private val context: Context) {
         pixels.copyInto(blurred)
         for (x in 0 until width) {
             var sum = 0
-            for (y in -r until min(height, r + 1)) {
-                sum += blurred[max(0, y) * width + x]
+            for (y in -r until GlassUtils.min(height.toFloat(), (r + 1).toFloat()).toInt()) {
+                sum += blurred[GlassUtils.max(0f, y.toFloat()).toInt() * width + x]
             }
             
             for (y in 0 until height) {
@@ -510,7 +513,7 @@ class GlassRenderEngine(private val context: Context) {
             bounds.height().toInt().coerceAtLeast(1),
             Bitmap.Config.ARGB_8888
         )
-        bitmap.eraseColor(Color(0xFF1A1A1A).toArgb()) // Dark background placeholder
+        bitmap.eraseColor(GlassColor.fromHex(0xFF1A1A1A).toArgb()) // Dark background placeholder
         return bitmap
     }
     
@@ -526,7 +529,7 @@ class GlassRenderEngine(private val context: Context) {
         if (tabCount == 0) return RectF(0f, 0f, 0f, 0f)
         
         val tabWidth = barBounds.width() / tabCount
-        val padding = 8.dpToPx()
+        val padding = dpToPx(context, 8f)
         
         val left = barBounds.left + tabWidth * selectedIndex + padding
         val right = left + tabWidth - 2 * padding
@@ -539,12 +542,12 @@ class GlassRenderEngine(private val context: Context) {
     /**
      * Interpolate between two colors
      */
-    private fun interpolateColor(start: Color, end: Color, progress: Float): Color {
+    private fun interpolateColor(start: GlassColor, end: GlassColor, progress: Float): GlassColor {
         val r = start.red + (end.red - start.red) * progress
         val g = start.green + (end.green - start.green) * progress
         val b = start.blue + (end.blue - start.blue) * progress
         val a = start.alpha + (end.alpha - start.alpha) * progress
-        return Color(r, g, b, a)
+        return GlassColor.fromArgb(r, g, b, a)
     }
     
     private fun drawTabIcon(
@@ -552,12 +555,12 @@ class GlassRenderEngine(private val context: Context) {
         icon: Drawable?,
         x: Float,
         y: Float,
-        color: Color,
+        color: GlassColor,
         isSelected: Boolean
     ) {
         icon?.apply {
             setTint(color.toArgb())
-            val size = (if (isSelected) 28 else 24).dpToPx()
+            val size = dpToPx(context, if (isSelected) 28f else 24f)
             setBounds(
                 (x - size / 2f).toInt(),
                 (y - size / 2f).toInt(),
@@ -573,12 +576,12 @@ class GlassRenderEngine(private val context: Context) {
         label: String,
         x: Float,
         y: Float,
-        color: Color,
+        color: GlassColor,
         isSelected: Boolean
     ) {
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = color.toArgb()
-            textSize = (if (isSelected) 12 else 10).spToPx()
+            this.color = color.toArgb()
+            textSize = spToPx(context, if (isSelected) 12f else 10f)
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             textAlign = Paint.Align.CENTER
         }
@@ -591,14 +594,14 @@ class GlassRenderEngine(private val context: Context) {
         currentBlurRadius = radius.coerceIn(0f, MAX_BLUR_RADIUS)
     }
     
-    fun setTintColor(color: Color, intensity: Float = 0.15f) {
+    fun setTintColor(color: GlassColor, intensity: Float = 0.15f) {
         currentTintColor = color
         currentTintIntensity = intensity.coerceIn(0f, 1f)
     }
     
     fun setDarkTheme(isDark: Boolean) {
         isDarkTheme = isDark
-        currentTintColor = if (isDark) Color(0xFFFFFFFF) else Color(0xFF000000)
+        currentTintColor = if (isDark) GlassColor.fromHex(0xFFFFFFFF) else GlassColor.fromHex(0xFF000000)
     }
     
     fun setGlassAlpha(alpha: Float) {
@@ -631,20 +634,6 @@ class GlassRenderEngine(private val context: Context) {
 }
 
 /**
- * Glass Tab data class
+ * Glass Tab data class using native Android types
  */
-data class GlassTab(
-    val id: String,
-    val label: String,
-    val icon: android.graphics.drawable.Drawable?,
-    val selectedColor: androidx.compose.ui.graphics.Color,
-    val unselectedColor: androidx.compose.ui.graphics.Color,
-    val accentColor: androidx.compose.ui.graphics.Color
-)
-
-/**
- * Extension functions for dp/sp to px conversion
- */
-private fun Int.dpToPx(): Float = this.toFloat() // Simplified - would use context.resources.displayMetrics.density
-
-private fun Int.spToPx(): Float = this.toFloat() // Simplified - would use context.resources.displayMetrics.scaledDensity
+typealias GlassTab = com.zaitxcode.tiktokglass.utils.GlassTab

@@ -4,16 +4,42 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import androidx.lifecycle.viewModelScope
+import com.zaitxcode.tiktokglass.ui.theme.TikTokGlassTheme
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
 class SettingsActivity : ComponentActivity() {
     
     private val viewModel: SettingsViewModel by viewModels()
@@ -23,9 +49,9 @@ class SettingsActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TikTokGlassTheme {
-                androidx.compose.material3.Surface(
-                    modifier = androidx.compose.ui.Modifier.fillMaxSize(),
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.surface
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.surface
                 ) {
                     SettingsScreen(viewModel = viewModel)
                 }
@@ -34,8 +60,8 @@ class SettingsActivity : ComponentActivity() {
     }
     
     private fun enableEdgeToEdge() {
-        window.setStatusBarColor(androidx.compose.ui.graphics.Color.Transparent.toArgb())
-        window.setNavigationBarColor(androidx.compose.ui.graphics.Color.Transparent.toArgb())
+        window.setStatusBarColor(android.graphics.Color.TRANSPARENT)
+        window.setNavigationBarColor(android.graphics.Color.TRANSPARENT)
         window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
             android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
             android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
@@ -43,13 +69,12 @@ class SettingsActivity : ComponentActivity() {
 }
 
 class SettingsViewModel : ViewModel() {
-    // Settings state backed by DataStore
     var blurRadius by mutableStateOf(20f)
-    var tintColor by mutableStateOf(0xFFFFFFFF)
+    var tintColor by mutableStateOf(0xFFFFFFFF.toInt())
     var tintIntensity by mutableStateOf(0.12f)
     var darkTheme by mutableStateOf(false)
     var glassAlpha by mutableStateOf(0.85f)
-    var pillStyle by mutableStateOf(0) // 0=auto, 1=always pill, 2=always bar
+    var pillStyle by mutableStateOf(0)
     var shrinkOnScroll by mutableStateOf(true)
     var dragToSwitch by mutableStateOf(true)
     var hapticFeedback by mutableStateOf(true)
@@ -57,12 +82,11 @@ class SettingsViewModel : ViewModel() {
     var specularIntensity by mutableStateOf(0.3f)
     var shadowElevation by mutableStateOf(8f)
     var animationSpeed by mutableStateOf(1.0f)
-    var themeMode by mutableStateOf(0) // 0=system, 1=light, 2=dark, 3=amoled
-    var accentColor by mutableStateOf(0xFF007AFF)
+    var themeMode by mutableStateOf(0)
+    var accentColor by mutableStateOf(0xFF007AFF.toInt())
     var customTintEnabled by mutableStateOf(false)
     var wallpaperColors by mutableStateOf(false)
     
-    // TikTok/Douyin specific
     var tiktokTabStyle by mutableStateOf(0)
     var douyinTabStyle by mutableStateOf(0)
     var hideNativeBar by mutableStateOf(true)
@@ -76,7 +100,7 @@ class SettingsViewModel : ViewModel() {
     
     private fun loadSettings() {
         viewModelScope.launch {
-            val repo = com.zaitxcode.tiktokglass.ui.settings.SettingsRepository
+            val repo = SettingsRepository
             blurRadius = repo.getBlurRadius()
             tintColor = repo.getTintColor()
             tintIntensity = repo.getTintIntensity()
@@ -224,36 +248,34 @@ class SettingsViewModel : ViewModel() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel) {
-    androidx.compose.foundation.layout.Column(
-        modifier = androidx.compose.ui.Modifier.fillMaxSize(),
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(0.dp)
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
-        // Top App Bar
-        androidx.compose.material3.TopAppBar(
-            title = { androidx.compose.material3.Text("TikTokGlass Settings") },
+        TopAppBar(
+            title = { Text("TikTokGlass Settings") },
             navigationIcon = {
-                androidx.compose.material3.IconButton(onClick = { /* finish activity */ }) {
-                    androidx.compose.material3.Icon(
-                        imageVector = androidx.compose.material.icons.Icons.Default.ArrowBack,
+                IconButton(onClick = { /* finish activity */ }) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBack,
                         contentDescription = "Back"
                     )
                 }
             },
-            colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainer
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
             )
         )
         
-        // Settings List
-        androidx.compose.foundation.layout.Column(
-            modifier = androidx.compose.ui.Modifier
+        Column(
+            modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(24.dp)
+            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            // Glass Appearance Section
             SettingsSection(title = "Glass Appearance") {
                 SettingSlider(
                     label = "Blur Radius",
@@ -319,7 +341,6 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 )
             }
             
-            // Bottom Bar Section
             SettingsSection(title = "Floating Bottom Bar") {
                 SettingDropdown(
                     label = "Pill Style",
@@ -355,7 +376,6 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 )
             }
             
-            // Theme Section
             SettingsSection(title = "Theme") {
                 SettingDropdown(
                     label = "Theme Mode",
@@ -364,19 +384,17 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                     onSelectedChange = viewModel::saveThemeMode
                 )
                 
-                // Accent color picker would go here
                 SettingItem(
                     label = "Accent Color",
                     content = {
-                        androidx.compose.material3.Text(
+                        Text(
                             text = String.format("#%06X", viewModel.accentColor and 0xFFFFFF),
-                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 )
             }
             
-            // TikTok/Douyin Specific Section
             SettingsSection(title = "App-Specific Settings") {
                 SettingDropdown(
                     label = "TikTok Global Tab Style",
@@ -417,75 +435,42 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 )
             }
             
-            // Actions
             SettingsSection(title = "Actions") {
                 SettingButton(
                     label = "Restart TikTok/Douyin",
                     onClick = { /* Send broadcast to restart app */ },
-                    icon = androidx.compose.material.icons.Icons.Default.RestartAlt
+                    icon = Icons.Default.Refresh
                 )
                 
                 SettingButton(
                     label = "Reset to Defaults",
                     onClick = { viewModel.resetToDefaults() },
-                    icon = androidx.compose.material.icons.Icons.Default.Restore,
+                    icon = Icons.Default.Refresh,
                     isDestructive = true
                 )
             }
             
-            // About
-            SettingsSection(title = "About") {
-                SettingItem(
-                    label = "Version",
-                    content = {
-                        androidx.compose.material3.Text(
-                            text = "1.0.0",
-                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                )
-                
-                SettingItem(
-                    label = "Requires",
-                    content = {
-                        androidx.compose.material3.Text(
-                            text = "Android 13+, Root, LSPosed/Vector (API 102)",
-                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                )
-                
-                SettingItem(
-                    label = "Disclaimer",
-                    content = {
-                        androidx.compose.material3.Text(
-                            text = "Not affiliated with TikTok, ByteDance, or Meta",
-                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 12.sp
-                        )
-                    }
-                )
-            }
+            AboutSection()
         }
     }
 }
 
 @Composable
 fun SettingsSection(title: String, content: @Composable () -> Unit) {
-    androidx.compose.material3.Card(
-        modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
-        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(16.dp)
     ) {
-        androidx.compose.foundation.layout.Column(
-            modifier = androidx.compose.ui.Modifier.padding(16.dp),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            androidx.compose.material3.Text(
+            Text(
                 text = title,
                 fontSize = 16.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.primary
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
             )
             content()
         }
@@ -497,12 +482,12 @@ fun SettingItem(
     label: String,
     content: @Composable () -> Unit
 ) {
-    androidx.compose.foundation.layout.Row(
-        modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        androidx.compose.material3.Text(text = label, fontSize = 16.sp)
+        Text(text = label, fontSize = 16.sp)
         content()
     }
 }
@@ -514,7 +499,7 @@ fun SettingToggle(
     onCheckedChange: (Boolean) -> Unit
 ) {
     SettingItem(label = label) {
-        androidx.compose.material3.Switch(
+        Switch(
             checked = checked,
             onCheckedChange = onCheckedChange
         )
@@ -525,28 +510,29 @@ fun SettingToggle(
 fun SettingSlider(
     label: String,
     value: Float,
-    valueRange: androidx.compose.ui.unit.ClosedFloatingPointRange<Float>,
+    valueRange: ClosedFloatingPointRange<Float>,
     onValueChange: (Float) -> Unit,
     unit: String = ""
 ) {
-    androidx.compose.foundation.layout.Column(
-        modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        androidx.compose.foundation.layout.Row(
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            androidx.compose.material3.Text(text = label, fontSize = 16.sp)
-            androidx.compose.material3.Text(
+            Text(text = label, fontSize = 16.sp)
+            Text(
                 text = if (unit.isNotBlank()) "${value.roundToInt()}$unit" else "%.1f".format(value),
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        androidx.compose.material3.Slider(
+        Slider(
             value = value,
             onValueChange = onValueChange,
             valueRange = valueRange,
-            modifier = androidx.compose.ui.Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
@@ -558,22 +544,27 @@ fun SettingDropdown(
     selectedIndex: Int,
     onSelectedChange: (Int) -> Unit
 ) {
+    var expanded by remember { mutableStateOf(false) }
+
     SettingItem(label = label) {
-        androidx.compose.material3.MenuAnchor { anchor ->
-            androidx.compose.material3.Text(
-                text = options[selectedIndex],
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            
-            androidx.compose.material3.DropdownMenu(
-                expanded = true, // Would be controlled by state in real implementation
-                onDismissRequest = {},
-                anchor = anchor
+        Box {
+            TextButton(onClick = { expanded = true }) {
+                Text(
+                    text = options.getOrElse(selectedIndex) { "" },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
             ) {
                 options.forEachIndexed { index, option ->
-                    androidx.compose.material3.DropdownMenuItem(
-                        onClick = { onSelectedChange(index) },
-                        text = { androidx.compose.material3.Text(text = option) }
+                    DropdownMenuItem(
+                        text = { Text(text = option) },
+                        onClick = {
+                            onSelectedChange(index)
+                            expanded = false
+                        }
                     )
                 }
             }
@@ -588,28 +579,68 @@ fun SettingButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     isDestructive: Boolean = false
 ) {
-    androidx.compose.material3.Button(
+    Button(
         onClick = onClick,
-        modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
-        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+        modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.buttonColors(
             containerColor = if (isDestructive) 
-                androidx.compose.material3.MaterialTheme.colorScheme.errorContainer 
+                MaterialTheme.colorScheme.errorContainer 
             else 
-                androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
+                MaterialTheme.colorScheme.primaryContainer,
+            contentColor = if (isDestructive)
+                MaterialTheme.colorScheme.onErrorContainer
+            else
+                MaterialTheme.colorScheme.onPrimaryContainer
         )
     ) {
-        androidx.compose.foundation.layout.Row(
-            modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            androidx.compose.material3.Icon(
+            Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = androidx.compose.ui.Modifier.size(20.dp)
+                modifier = Modifier.size(20.dp)
             )
-            androidx.compose.foundation.layout.Spacer(modifier = androidx.compose.ui.Modifier.width(12.dp))
-            androidx.compose.material3.Text(text = label, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(text = label, fontSize = 16.sp, fontWeight = FontWeight.Medium)
         }
+    }
+}
+
+@Composable
+fun AboutSection() {
+    SettingsSection(title = "About") {
+        SettingItem(
+            label = "Version",
+            content = {
+                Text(
+                    text = "1.0.0",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        )
+        
+        SettingItem(
+            label = "Requires",
+            content = {
+                Text(
+                    text = "Android 13+, Root, LSPosed/Vector (API 102)",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        )
+        
+        SettingItem(
+            label = "Disclaimer",
+            content = {
+                Text(
+                    text = "Not affiliated with TikTok, ByteDance, or Meta",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 12.sp
+                )
+            }
+        )
     }
 }

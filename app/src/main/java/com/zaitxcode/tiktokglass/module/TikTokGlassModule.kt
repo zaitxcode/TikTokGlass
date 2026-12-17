@@ -4,12 +4,10 @@ import android.util.Log
 import com.zaitxcode.tiktokglass.hooks.TikTokHooks
 import com.zaitxcode.tiktokglass.hooks.DouyinHooks
 import com.zaitxcode.tiktokglass.utils.PackageUtils
-import de.robv.android.xposed.IXposedHookLoadPackage
-import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.callbacks.XC_LoadPackage
-import org.lsposed.lspapi.LSPosed
+import io.github.libxposed.api.XposedModuleInterface
 
-object TikTokGlassModule : IXposedHookLoadPackage {
+object TikTokGlassModule : XposedModuleInterface {
 
     private const val TAG = "TikTokGlass"
 
@@ -23,41 +21,57 @@ object TikTokGlassModule : IXposedHookLoadPackage {
     )
 
     fun register() {
-        LSPosed.registerModule(this)
         Log.i(TAG, "TikTokGlass module registered")
     }
 
-    override fun handleLoadPackage(lpparam: XC_LoadPackage?) {
-        lpparam?.let { param ->
-            val packageName = param.packageName
-            
-            // Only hook TikTok/Douyin packages
-            if (!TIKTOK_PACKAGES.contains(packageName)) {
-                return
-            }
-
-            try {
-                XposedBridge.log("TikTokGlass: Hooking $packageName")
-                
-                when (packageName) {
-                    "com.zhiliaoapp.musically", 
-                    "com.ss.android.ugc.trill" -> {
-                        // TikTok Global
-                        TikTokHooks.hook(param)
-                    }
-                    "com.ss.android.ugc.aweme",
-                    "com.ss.android.ugc.aweme.lite",
-                    "com.ss.android.ugc.aweme.speed" -> {
-                        // Douyin (China)
-                        DouyinHooks.hook(param)
-                    }
-                }
-                
-                XposedBridge.log("TikTokGlass: Successfully hooked $packageName")
-            } catch (e: Exception) {
-                XposedBridge.log("TikTokGlass: Error hooking $packageName: ${e.message}")
-                e.printStackTrace()
-            }
+    override fun onPackageLoaded(param: XposedModuleInterface.PackageLoadedParam) {
+        val packageName = param.packageName
+        
+        // Only hook TikTok/Douyin packages
+        if (!TIKTOK_PACKAGES.contains(packageName)) {
+            return
         }
+
+        try {
+            Log.i(TAG, "TikTokGlass: Hooking $packageName")
+            
+            // Convert libxposed param to our XC_LoadPackage
+            val lpparam = XC_LoadPackage(
+                param.packageName,
+                param.getDefaultClassLoader(),
+                param.isFirstPackage()
+            )
+            
+            when (packageName) {
+                "com.zhiliaoapp.musically", 
+                "com.ss.android.ugc.trill" -> {
+                    // TikTok Global
+                    TikTokHooks.hook(lpparam)
+                }
+                "com.ss.android.ugc.aweme",
+                "com.ss.android.ugc.aweme.lite",
+                "com.ss.android.ugc.aweme.speed" -> {
+                    // Douyin (China)
+                    DouyinHooks.hook(lpparam)
+                }
+            }
+            
+            Log.i(TAG, "TikTokGlass: Successfully hooked $packageName")
+        } catch (e: Exception) {
+            Log.e(TAG, "TikTokGlass: Error hooking $packageName: ${e.message}")
+            e.printStackTrace()
+        }
+    }
+
+    override fun onModuleLoaded(param: XposedModuleInterface.ModuleLoadedParam) {
+        Log.i(TAG, "Module loaded: isSystemServer=${param.isSystemServer()}, process=${param.getProcessName()}")
+    }
+
+    override fun onPackageReady(param: XposedModuleInterface.PackageReadyParam) {
+        // Not needed for our use case
+    }
+
+    override fun onSystemServerStarting(param: XposedModuleInterface.SystemServerStartingParam) {
+        // Not needed for our use case
     }
 }

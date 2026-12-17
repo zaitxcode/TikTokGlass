@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import com.zaitxcode.tiktokglass.glass.GlassRenderEngine
 import com.zaitxcode.tiktokglass.utils.PackageUtils
-import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.callbacks.XC_LoadPackage
 
@@ -42,9 +41,9 @@ object TikTokHooks {
             // 4. Hook toolbar/interaction bars for glass effect
             hookToolbarUI(classLoader)
             
-            XposedBridge.log("$TAG: TikTok Global hooks applied successfully")
+            Log.i(TAG, "TikTok Global hooks applied successfully")
         } catch (e: Exception) {
-            XposedBridge.log("$TAG: Error applying hooks: ${e.message}")
+            Log.e(TAG, "Error applying hooks: ${e.message}")
             e.printStackTrace()
         }
     }
@@ -53,27 +52,30 @@ object TikTokHooks {
         try {
             val mainActivityClass = classLoader.loadClass(MAIN_ACTIVITY)
             
-            XposedHelpers.findAndHookMethod(mainActivityClass, "onCreate", android.os.Bundle::class.java) { param ->
-                val activity = param.thisObject as android.app.Activity
-                
-                // Apply window flags for glass effect - edge to edge
-                activity.window.apply {
-                    addFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
-                    addFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
-                    decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or 
-                        View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                        View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                    
-                    // Enable drawing behind system bars
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-                        // WindowInsetsController for API 30+
+            XposedHelpers.findAndHookMethod(mainActivityClass, "onCreate", android.os.Bundle::class.java, 
+                object : XposedHelpers.XC_MethodHook() {
+                    override fun beforeHookedMethod(param: XposedHelpers.MethodHookParam) {
+                        val activity = param.thisObject as android.app.Activity
+                        
+                        // Apply window flags for glass effect - edge to edge
+                        activity.window.apply {
+                            addFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+                            addFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
+                            decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or 
+                                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                            
+                            // Enable drawing behind system bars
+                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                                // WindowInsetsController for API 30+
+                            }
+                        }
                     }
-                }
-            }
+                })
             
-            XposedBridge.log("$TAG: MainActivity hooked for edge-to-edge")
+            Log.i(TAG, "MainActivity hooked for edge-to-edge")
         } catch (e: Exception) {
-            XposedBridge.log("$TAG: MainActivity hook failed: ${e.message}")
+            Log.e(TAG, "MainActivity hook failed: ${e.message}")
         }
     }
 
@@ -82,31 +84,37 @@ object TikTokHooks {
         try {
             val feedPagerClass = classLoader.loadClass(FEED_VIEW_PAGER)
             
-            XposedHelpers.findAndHookMethod(feedPagerClass, "onPageScrolled", Int::class.java, Float::class.java, Int::class.java) { param ->
-                val position = param.args[0] as Int
-                val offset = param.args[1] as Float
-                val offsetPixels = param.args[2] as Int
-                
-                GlassScrollController.onFeedScroll(position, offset, offsetPixels)
-            }
+            XposedHelpers.findAndHookMethod(feedPagerClass, "onPageScrolled", Int::class.java, Float::class.java, Int::class.java,
+                object : XposedHelpers.XC_MethodHook() {
+                    override fun beforeHookedMethod(param: XposedHelpers.MethodHookParam) {
+                        val position = param.args[0] as Int
+                        val offset = param.args[1] as Float
+                        val offsetPixels = param.args[2] as Int
+                        
+                        GlassScrollController.onFeedScroll(position, offset, offsetPixels)
+                    }
+                })
             
-            XposedBridge.log("$TAG: FeedViewPager hooked for scroll")
+            Log.i(TAG, "FeedViewPager hooked for scroll")
         } catch (e: Exception) {
-            XposedBridge.log("$TAG: FeedViewPager hook failed: ${e.message}")
+            Log.e(TAG, "FeedViewPager hook failed: ${e.message}")
         }
 
         // Hook VideoViewHolder for per-video glass containers
         try {
             val videoHolderClass = classLoader.loadClass(VIDEO_VIEW_HOLDER)
             
-            XposedHelpers.findAndHookMethod(videoHolderClass, "bindData", Any::class.java) { param ->
-                val holder = param.thisObject as View
-                applyGlassEffectToVideoContainer(holder)
-            }
+            XposedHelpers.findAndHookMethod(videoHolderClass, "bindData", Any::class.java,
+                object : XposedHelpers.XC_MethodHook() {
+                    override fun beforeHookedMethod(param: XposedHelpers.MethodHookParam) {
+                        val holder = param.thisObject as View
+                        applyGlassEffectToVideoContainer(holder)
+                    }
+                })
             
-            XposedBridge.log("$TAG: VideoViewHolder hooked")
+            Log.i(TAG, "VideoViewHolder hooked")
         } catch (e: Exception) {
-            XposedBridge.log("$TAG: VideoViewHolder hook failed: ${e.message}")
+            Log.e(TAG, "VideoViewHolder hook failed: ${e.message}")
         }
     }
 
@@ -114,25 +122,31 @@ object TikTokHooks {
         // Hook top toolbar for glass effect
         try {
             val toolbarClass = classLoader.loadClass(TOOLBAR)
-            XposedHelpers.findAndHookMethod(toolbarClass, "onLayout", Boolean::class.java, Int::class.java, Int::class.java, Int::class.java, Int::class.java) { param ->
-                val toolbar = param.thisObject as ViewGroup
-                applyGlassEffectToContainer(toolbar)
-            }
-            XposedBridge.log("$TAG: Toolbar hooked")
+            XposedHelpers.findAndHookMethod(toolbarClass, "onLayout", Boolean::class.java, Int::class.java, Int::class.java, Int::class.java, Int::class.java,
+                object : XposedHelpers.XC_MethodHook() {
+                    override fun beforeHookedMethod(param: XposedHelpers.MethodHookParam) {
+                        val toolbar = param.thisObject as ViewGroup
+                        applyGlassEffectToContainer(toolbar)
+                    }
+                })
+            Log.i(TAG, "Toolbar hooked")
         } catch (e: Exception) {
-            XposedBridge.log("$TAG: Toolbar not found: ${e.message}")
+            Log.e(TAG, "Toolbar not found: ${e.message}")
         }
 
         // Hook interaction bar (like, comment, share buttons)
         try {
             val interactionBarClass = classLoader.loadClass(INTERACTION_BAR)
-            XposedHelpers.findAndHookMethod(interactionBarClass, "onLayout", Boolean::class.java, Int::class.java, Int::class.java, Int::class.java, Int::class.java) { param ->
-                val bar = param.thisObject as ViewGroup
-                applyGlassEffectToContainer(bar)
-            }
-            XposedBridge.log("$TAG: InteractionBar hooked")
+            XposedHelpers.findAndHookMethod(interactionBarClass, "onLayout", Boolean::class.java, Int::class.java, Int::class.java, Int::class.java, Int::class.java,
+                object : XposedHelpers.XC_MethodHook() {
+                    override fun beforeHookedMethod(param: XposedHelpers.MethodHookParam) {
+                        val bar = param.thisObject as ViewGroup
+                        applyGlassEffectToContainer(bar)
+                    }
+                })
+            Log.i(TAG, "InteractionBar hooked")
         } catch (e: Exception) {
-            XposedBridge.log("$TAG: InteractionBar not found: ${e.message}")
+            Log.e(TAG, "InteractionBar not found: ${e.message}")
         }
     }
 
@@ -164,27 +178,5 @@ object TikTokHooks {
             }
             container.setClipToOutline(false)
         }
-    }
-}
-
-/**
- * Scroll controller for coordinating glass effects with feed scroll
- */
-object GlassScrollController {
-    private var lastScrollY = 0
-    private var lastFeedPosition = 0
-    private var lastFeedOffset = 0f
-
-    fun onFeedScroll(position: Int, offset: Float, offsetPixels: Int) {
-        lastFeedPosition = position
-        lastFeedOffset = offset
-        
-        // Can be used for parallax effects on glass bar
-    }
-    
-    fun onContainerScroll(scrollY: Int, isScrollingDown: Boolean) {
-        // Notify the glass bottom bar
-        BottomBarReplacementHooks.glassBottomBar?.onScroll(scrollY, isScrollingDown)
-        lastScrollY = scrollY
     }
 }

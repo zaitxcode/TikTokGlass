@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Dark theme -->
-    <style name="Theme.TikTokGlass" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.TikTokGlass" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/ios_blue</item>
         <item name="colorPrimaryContainer">@color/ios_blue</item>
         <item name="colorSecondary">@color/ios_purple</item>
@@ -14,8 +14,6 @@
         <item name="colorOnSurfaceVariant">@color/tiktok_white</item>
         <item name="colorOutline">@color/glass_border_dark</item>
         <item name="colorOutlineVariant">@color/glass_border_dark</item>
-        <item name="colorBackground">@color/surface_container_dark</item>
-        <item name="colorOnBackground">@color/tiktok_white</item>
         <item name="colorError">@color/ios_red</item>
         <item name="colorErrorContainer">#8A2E26</item>
         

@@ -1,10 +1,9 @@
 package com.zaitxcode.tiktokglass.ui.settings
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.PreferencesKeys
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.preferencesDataStore
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -12,6 +11,8 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 
 object SettingsRepository {
 
@@ -44,75 +45,79 @@ object SettingsRepository {
 
     // Default values
     private const val DEFAULT_BLUR_RADIUS = 20f
-    private const val DEFAULT_TINT_COLOR = 0xFFFFFFFF
+    private const val DEFAULT_TINT_COLOR = 0xFFFFFFFF.toInt()
     private const val DEFAULT_TINT_INTENSITY = 0.12f
     private const val DEFAULT_GLASS_ALPHA = 0.85f
     private const val DEFAULT_CORNER_RADIUS = 28f
     private const val DEFAULT_SPECULAR_INTENSITY = 0.3f
     private const val DEFAULT_SHADOW_ELEVATION = 8f
     private const val DEFAULT_ANIMATION_SPEED = 1.0f
-    private const val DEFAULT_ACCENT_COLOR = 0xFF007AFF
+    private const val DEFAULT_ACCENT_COLOR = 0xFF007AFF.toInt()
 
-    private var dataStore: androidx.datastore.preferences.core.DataStore<Preferences>? = null
+    private var dataStore: DataStore<Preferences>? = null
     private var context: Context? = null
 
-    fun initialize(dataStore: androidx.datastore.preferences.core.DataStore<Preferences>, context: Context) {
+    fun initialize(dataStore: DataStore<Preferences>, context: Context) {
         this.dataStore = dataStore
         this.context = context
     }
 
+    // Helper to access data flow with proper type
+    private val dataFlow: Flow<Preferences>?
+        get() = dataStore?.data
+
     // Getters as Flows for reactive UI
-    val blurRadius: Flow<Float> = dataStore?.data?.map { it[KEY_BLUR_RADIUS] ?: DEFAULT_BLUR_RADIUS } ?: emptyFlow()
-    val tintColor: Flow<Int> = dataStore?.data?.map { it[KEY_TINT_COLOR] ?: DEFAULT_TINT_COLOR } ?: emptyFlow()
-    val tintIntensity: Flow<Float> = dataStore?.data?.map { it[KEY_TINT_INTENSITY] ?: DEFAULT_TINT_INTENSITY } ?: emptyFlow()
-    val darkTheme: Flow<Boolean> = dataStore?.data?.map { it[KEY_DARK_THEME] ?: false } ?: emptyFlow()
-    val glassAlpha: Flow<Float> = dataStore?.data?.map { it[KEY_GLASS_ALPHA] ?: DEFAULT_GLASS_ALPHA } ?: emptyFlow()
-    val pillStyle: Flow<Int> = dataStore?.data?.map { it[KEY_PILL_STYLE] ?: 0 } ?: emptyFlow()
-    val shrinkOnScroll: Flow<Boolean> = dataStore?.data?.map { it[KEY_SHRINK_ON_SCROLL] ?: true } ?: emptyFlow()
-    val dragToSwitch: Flow<Boolean> = dataStore?.data?.map { it[KEY_DRAG_TO_SWITCH] ?: true } ?: emptyFlow()
-    val hapticFeedback: Flow<Boolean> = dataStore?.data?.map { it[KEY_HAPTIC_FEEDBACK] ?: true } ?: emptyFlow()
-    val cornerRadius: Flow<Float> = dataStore?.data?.map { it[KEY_CORNER_RADIUS] ?: DEFAULT_CORNER_RADIUS } ?: emptyFlow()
-    val specularIntensity: Flow<Float> = dataStore?.data?.map { it[KEY_SPECULAR_INTENSITY] ?: DEFAULT_SPECULAR_INTENSITY } ?: emptyFlow()
-    val shadowElevation: Flow<Float> = dataStore?.data?.map { it[KEY_SHADOW_ELEVATION] ?: DEFAULT_SHADOW_ELEVATION } ?: emptyFlow()
-    val animationSpeed: Flow<Float> = dataStore?.data?.map { it[KEY_ANIMATION_SPEED] ?: DEFAULT_ANIMATION_SPEED } ?: emptyFlow()
-    val themeMode: Flow<Int> = dataStore?.data?.map { it[KEY_THEME_MODE] ?: 0 } ?: emptyFlow()
-    val accentColor: Flow<Int> = dataStore?.data?.map { it[KEY_ACCENT_COLOR] ?: DEFAULT_ACCENT_COLOR } ?: emptyFlow()
-    val customTintEnabled: Flow<Boolean> = dataStore?.data?.map { it[KEY_CUSTOM_TINT_ENABLED] ?: false } ?: emptyFlow()
-    val wallpaperColors: Flow<Boolean> = dataStore?.data?.map { it[KEY_WALLPAPER_COLORS] ?: false } ?: emptyFlow()
+    val blurRadius: Flow<Float> = dataFlow?.map { it[KEY_BLUR_RADIUS] ?: DEFAULT_BLUR_RADIUS } ?: emptyFlow()
+    val tintColor: Flow<Int> = dataFlow?.map { it[KEY_TINT_COLOR] ?: DEFAULT_TINT_COLOR } ?: emptyFlow()
+    val tintIntensity: Flow<Float> = dataFlow?.map { it[KEY_TINT_INTENSITY] ?: DEFAULT_TINT_INTENSITY } ?: emptyFlow()
+    val darkTheme: Flow<Boolean> = dataFlow?.map { it[KEY_DARK_THEME] ?: false } ?: emptyFlow()
+    val glassAlpha: Flow<Float> = dataFlow?.map { it[KEY_GLASS_ALPHA] ?: DEFAULT_GLASS_ALPHA } ?: emptyFlow()
+    val pillStyle: Flow<Int> = dataFlow?.map { it[KEY_PILL_STYLE] ?: 0 } ?: emptyFlow()
+    val shrinkOnScroll: Flow<Boolean> = dataFlow?.map { it[KEY_SHRINK_ON_SCROLL] ?: true } ?: emptyFlow()
+    val dragToSwitch: Flow<Boolean> = dataFlow?.map { it[KEY_DRAG_TO_SWITCH] ?: true } ?: emptyFlow()
+    val hapticFeedback: Flow<Boolean> = dataFlow?.map { it[KEY_HAPTIC_FEEDBACK] ?: true } ?: emptyFlow()
+    val cornerRadius: Flow<Float> = dataFlow?.map { it[KEY_CORNER_RADIUS] ?: DEFAULT_CORNER_RADIUS } ?: emptyFlow()
+    val specularIntensity: Flow<Float> = dataFlow?.map { it[KEY_SPECULAR_INTENSITY] ?: DEFAULT_SPECULAR_INTENSITY } ?: emptyFlow()
+    val shadowElevation: Flow<Float> = dataFlow?.map { it[KEY_SHADOW_ELEVATION] ?: DEFAULT_SHADOW_ELEVATION } ?: emptyFlow()
+    val animationSpeed: Flow<Float> = dataFlow?.map { it[KEY_ANIMATION_SPEED] ?: DEFAULT_ANIMATION_SPEED } ?: emptyFlow()
+    val themeMode: Flow<Int> = dataFlow?.map { it[KEY_THEME_MODE] ?: 0 } ?: emptyFlow()
+    val accentColor: Flow<Int> = dataFlow?.map { it[KEY_ACCENT_COLOR] ?: DEFAULT_ACCENT_COLOR } ?: emptyFlow()
+    val customTintEnabled: Flow<Boolean> = dataFlow?.map { it[KEY_CUSTOM_TINT_ENABLED] ?: false } ?: emptyFlow()
+    val wallpaperColors: Flow<Boolean> = dataFlow?.map { it[KEY_WALLPAPER_COLORS] ?: false } ?: emptyFlow()
     
     // TikTok/Douyin specific
-    val tiktokTabStyle: Flow<Int> = dataStore?.data?.map { it[KEY_TIKTOK_TAB_STYLE] ?: 0 } ?: emptyFlow()
-    val douyinTabStyle: Flow<Int> = dataStore?.data?.map { it[KEY_DOUYIN_TAB_STYLE] ?: 0 } ?: emptyFlow()
-    val hideNativeBar: Flow<Boolean> = dataStore?.data?.map { it[KEY_HIDE_NATIVE_BAR] ?: true } ?: emptyFlow()
-    val videoContainerGlass: Flow<Boolean> = dataStore?.data?.map { it[KEY_VIDEO_CONTAINER_GLASS] ?: true } ?: emptyFlow()
-    val toolbarGlass: Flow<Boolean> = dataStore?.data?.map { it[KEY_TOOLBAR_GLASS] ?: true } ?: emptyFlow()
-    val interactionBarGlass: Flow<Boolean> = dataStore?.data?.map { it[KEY_INTERACTION_BAR_GLASS] ?: true } ?: emptyFlow()
+    val tiktokTabStyle: Flow<Int> = dataFlow?.map { it[KEY_TIKTOK_TAB_STYLE] ?: 0 } ?: emptyFlow()
+    val douyinTabStyle: Flow<Int> = dataFlow?.map { it[KEY_DOUYIN_TAB_STYLE] ?: 0 } ?: emptyFlow()
+    val hideNativeBar: Flow<Boolean> = dataFlow?.map { it[KEY_HIDE_NATIVE_BAR] ?: true } ?: emptyFlow()
+    val videoContainerGlass: Flow<Boolean> = dataFlow?.map { it[KEY_VIDEO_CONTAINER_GLASS] ?: true } ?: emptyFlow()
+    val toolbarGlass: Flow<Boolean> = dataFlow?.map { it[KEY_TOOLBAR_GLASS] ?: true } ?: emptyFlow()
+    val interactionBarGlass: Flow<Boolean> = dataFlow?.map { it[KEY_INTERACTION_BAR_GLASS] ?: true } ?: emptyFlow()
 
     // Suspend functions for one-shot reads
-    suspend fun getBlurRadius(): Float = dataStore?.data?.first()?.get(KEY_BLUR_RADIUS) ?: DEFAULT_BLUR_RADIUS
-    suspend fun getTintColor(): Int = dataStore?.data?.first()?.get(KEY_TINT_COLOR) ?: DEFAULT_TINT_COLOR
-    suspend fun getTintIntensity(): Float = dataStore?.data?.first()?.get(KEY_TINT_INTENSITY) ?: DEFAULT_TINT_INTENSITY
-    suspend fun isDarkTheme(): Boolean = dataStore?.data?.first()?.get(KEY_DARK_THEME) ?: false
-    suspend fun getGlassAlpha(): Float = dataStore?.data?.first()?.get(KEY_GLASS_ALPHA) ?: DEFAULT_GLASS_ALPHA
-    suspend fun getPillStyle(): Int = dataStore?.data?.first()?.get(KEY_PILL_STYLE) ?: 0
-    suspend fun isShrinkOnScroll(): Boolean = dataStore?.data?.first()?.get(KEY_SHRINK_ON_SCROLL) ?: true
-    suspend fun isDragToSwitch(): Boolean = dataStore?.data?.first()?.get(KEY_DRAG_TO_SWITCH) ?: true
-    suspend fun isHapticFeedback(): Boolean = dataStore?.data?.first()?.get(KEY_HAPTIC_FEEDBACK) ?: true
-    suspend fun getCornerRadius(): Float = dataStore?.data?.first()?.get(KEY_CORNER_RADIUS) ?: DEFAULT_CORNER_RADIUS
-    suspend fun getSpecularIntensity(): Float = dataStore?.data?.first()?.get(KEY_SPECULAR_INTENSITY) ?: DEFAULT_SPECULAR_INTENSITY
-    suspend fun getShadowElevation(): Float = dataStore?.data?.first()?.get(KEY_SHADOW_ELEVATION) ?: DEFAULT_SHADOW_ELEVATION
-    suspend fun getAnimationSpeed(): Float = dataStore?.data?.first()?.get(KEY_ANIMATION_SPEED) ?: DEFAULT_ANIMATION_SPEED
-    suspend fun getThemeMode(): Int = dataStore?.data?.first()?.get(KEY_THEME_MODE) ?: 0
-    suspend fun getAccentColor(): Int = dataStore?.data?.first()?.get(KEY_ACCENT_COLOR) ?: DEFAULT_ACCENT_COLOR
-    suspend fun isCustomTintEnabled(): Boolean = dataStore?.data?.first()?.get(KEY_CUSTOM_TINT_ENABLED) ?: false
-    suspend fun isWallpaperColors(): Boolean = dataStore?.data?.first()?.get(KEY_WALLPAPER_COLORS) ?: false
+    suspend fun getBlurRadius(): Float = dataFlow?.first()?.get(KEY_BLUR_RADIUS) ?: DEFAULT_BLUR_RADIUS
+    suspend fun getTintColor(): Int = dataFlow?.first()?.get(KEY_TINT_COLOR) ?: DEFAULT_TINT_COLOR
+    suspend fun getTintIntensity(): Float = dataFlow?.first()?.get(KEY_TINT_INTENSITY) ?: DEFAULT_TINT_INTENSITY
+    suspend fun isDarkTheme(): Boolean = dataFlow?.first()?.get(KEY_DARK_THEME) ?: false
+    suspend fun getGlassAlpha(): Float = dataFlow?.first()?.get(KEY_GLASS_ALPHA) ?: DEFAULT_GLASS_ALPHA
+    suspend fun getPillStyle(): Int = dataFlow?.first()?.get(KEY_PILL_STYLE) ?: 0
+    suspend fun isShrinkOnScroll(): Boolean = dataFlow?.first()?.get(KEY_SHRINK_ON_SCROLL) ?: true
+    suspend fun isDragToSwitch(): Boolean = dataFlow?.first()?.get(KEY_DRAG_TO_SWITCH) ?: true
+    suspend fun isHapticFeedback(): Boolean = dataFlow?.first()?.get(KEY_HAPTIC_FEEDBACK) ?: true
+    suspend fun getCornerRadius(): Float = dataFlow?.first()?.get(KEY_CORNER_RADIUS) ?: DEFAULT_CORNER_RADIUS
+    suspend fun getSpecularIntensity(): Float = dataFlow?.first()?.get(KEY_SPECULAR_INTENSITY) ?: DEFAULT_SPECULAR_INTENSITY
+    suspend fun getShadowElevation(): Float = dataFlow?.first()?.get(KEY_SHADOW_ELEVATION) ?: DEFAULT_SHADOW_ELEVATION
+    suspend fun getAnimationSpeed(): Float = dataFlow?.first()?.get(KEY_ANIMATION_SPEED) ?: DEFAULT_ANIMATION_SPEED
+    suspend fun getThemeMode(): Int = dataFlow?.first()?.get(KEY_THEME_MODE) ?: 0
+    suspend fun getAccentColor(): Int = dataFlow?.first()?.get(KEY_ACCENT_COLOR) ?: DEFAULT_ACCENT_COLOR
+    suspend fun isCustomTintEnabled(): Boolean = dataFlow?.first()?.get(KEY_CUSTOM_TINT_ENABLED) ?: false
+    suspend fun isWallpaperColors(): Boolean = dataFlow?.first()?.get(KEY_WALLPAPER_COLORS) ?: false
     
-    suspend fun getTikTokTabStyle(): Int = dataStore?.data?.first()?.get(KEY_TIKTOK_TAB_STYLE) ?: 0
-    suspend fun getDouyinTabStyle(): Int = dataStore?.data?.first()?.get(KEY_DOUYIN_TAB_STYLE) ?: 0
-    suspend fun isHideNativeBar(): Boolean = dataStore?.data?.first()?.get(KEY_HIDE_NATIVE_BAR) ?: true
-    suspend fun isVideoContainerGlass(): Boolean = dataStore?.data?.first()?.get(KEY_VIDEO_CONTAINER_GLASS) ?: true
-    suspend fun isToolbarGlass(): Boolean = dataStore?.data?.first()?.get(KEY_TOOLBAR_GLASS) ?: true
-    suspend fun isInteractionBarGlass(): Boolean = dataStore?.data?.first()?.get(KEY_INTERACTION_BAR_GLASS) ?: true
+    suspend fun getTikTokTabStyle(): Int = dataFlow?.first()?.get(KEY_TIKTOK_TAB_STYLE) ?: 0
+    suspend fun getDouyinTabStyle(): Int = dataFlow?.first()?.get(KEY_DOUYIN_TAB_STYLE) ?: 0
+    suspend fun isHideNativeBar(): Boolean = dataFlow?.first()?.get(KEY_HIDE_NATIVE_BAR) ?: true
+    suspend fun isVideoContainerGlass(): Boolean = dataFlow?.first()?.get(KEY_VIDEO_CONTAINER_GLASS) ?: true
+    suspend fun isToolbarGlass(): Boolean = dataFlow?.first()?.get(KEY_TOOLBAR_GLASS) ?: true
+    suspend fun isInteractionBarGlass(): Boolean = dataFlow?.first()?.get(KEY_INTERACTION_BAR_GLASS) ?: true
 
     // Setters
     suspend fun setBlurRadius(value: Float) {

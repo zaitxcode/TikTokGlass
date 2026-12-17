@@ -1,12 +1,12 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    id("com.google.gms.google-services")
+    id("org.jetbrains.kotlin.plugin.compose") version "2.1.0"
 }
 
 android {
     namespace = "com.zaitxcode.tiktokglass"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.zaitxcode.tiktokglass"
@@ -23,7 +23,6 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
         }
         debug {
             isMinifyEnabled = false
@@ -33,27 +32,26 @@ android {
         }
     }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
-        freeCompilerArgs += listOf("-Xopt-in=kotlin.RequiresOptIn")
+    kotlin {
+        jvmToolchain(17)
     }
 
     buildFeatures {
         compose = true
     }
 
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"
-    }
-
-    packagingOptions {
+    packaging {
         resources {
             excludes += listOf("META-INF/*.kotlin_module")
+        }
+    }
+
+    // Force Kotlin stdlib version to avoid conflicts with transitive dependencies
+    configurations.all {
+        resolutionStrategy {
+            force("org.jetbrains.kotlin:kotlin-stdlib:2.1.0")
+            force("org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.1.0")
+            force("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.0")
         }
     }
 }
@@ -66,7 +64,10 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
 
-    // Compose BOM
+    // Material Components (for Theme.MaterialComponents.DayNight.NoActionBar)
+    implementation("com.google.android.material:material:1.12.0")
+
+    // Compose BOM - use a version compatible with Kotlin 2.0.21
     val composeBom = platform("androidx.compose:compose-bom:2024.10.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
@@ -77,20 +78,24 @@ dependencies {
     implementation("androidx.compose.runtime:runtime-livedata")
     implementation("androidx.compose.runtime:runtime-rxjava3")
 
-    // LSPosed / Xposed API
-    implementation("org.lsposed.lspapi:lsp-api:0.9.0") {
-        isTransitive = false
-    }
-    compileOnly("de.robv.android.xposed:api:82") // Xposed API for annotations
+    // Explicitly set Kotlin stdlib to match plugin version
+    implementation("org.jetbrains.kotlin:kotlin-stdlib:2.1.0")
+    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.1.0")
+    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.0")
 
-    // Miuix for HyperOS-style components
-    implementation("com.github.miuix:core:1.4.0")
+    // Xposed API - using libxposed from mavenCentral (like WhatsAppGlass)
+    compileOnly("io.github.libxposed:api:101.0.0")
+    implementation("io.github.libxposed:service:101.0.0")
 
     // Coil for image loading
     implementation("io.coil-kt:coil-compose:2.7.0")
 
     // Preferences DataStore
     implementation("androidx.datastore:datastore-preferences:1.1.4")
+    implementation("androidx.datastore:datastore-core:1.1.4")
+
+    // Material color utilities
+    implementation("com.materialkolor:material-color-utilities-android:2.1.0")
 
     // Testing
     testImplementation("junit:junit:4.13.2")

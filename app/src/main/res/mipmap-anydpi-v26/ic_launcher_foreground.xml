@@ -4,7 +4,19 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Glass capsule background -->
     <path
-        android:fillColor="@color/ios_blue"
+        android:fillColor="#1A1A1A"
         android:pathData="M54,18A36,36 0 1,1 54,90A36,36 0 1,1 54,18Z" />
+    <!-- TikTok/Douyin dual play icons -->
+    <path
+        android:fillColor="#FF0050"
+        android:pathData="M36,38 L36,70 L50,54 Z" />
+    <path
+        android:fillColor="#00F2EA"
+        android:pathData="M58,38 L58,70 L72,54 Z" />
+    <!-- Glass specular highlight at top -->
+    <path
+        android:fillColor="#44FFFFFF"
+        android:pathData="M30,28 L78,28 L78,32 L30,32 Z" />
 </vector>

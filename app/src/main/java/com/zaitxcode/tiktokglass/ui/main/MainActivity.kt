@@ -4,29 +4,33 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.platform.LocalContext
 import com.zaitxcode.tiktokglass.R
+import com.zaitxcode.tiktokglass.ui.miuix.*
 import com.zaitxcode.tiktokglass.ui.settings.SettingsActivity
 import com.zaitxcode.tiktokglass.ui.theme.TikTokGlassTheme
+import com.zaitxcode.tiktokglass.utils.AppRestartHelper
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
@@ -35,9 +39,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TikTokGlassTheme {
-                Surface(
+                androidx.compose.material3.Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.surface
+                    color = androidx.compose.ui.graphics.Color.Black
                 ) {
                     MainScreen()
                 }
@@ -57,165 +61,139 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MainScreen() {
     val context = LocalContext.current
-    
+    val scrollState = rememberScrollState()
+
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(scrollState)
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Header with logo
+        // Miuix Header with Logo
         Box(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
             contentAlignment = Alignment.Center
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // App Icon
                 painterResource(id = R.mipmap.ic_launcher).let { painter ->
-                    androidx.compose.foundation.Image(
+                    Image(
                         painter = painter,
-                        contentDescription = "TikTokGlass",
-                        modifier = Modifier.size(120.dp),
+                        contentDescription = "TikTokGlass Logo",
+                        modifier = Modifier.size(100.dp),
                         contentScale = ContentScale.Fit
                     )
                 }
-                
-                Text(
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                androidx.compose.material3.Text(
                     text = "TikTokGlass",
-                    fontSize = 32.sp,
+                    fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MiuixColors.HyperBlue
                 )
                 
-                Text(
-                    text = "iOS 26 Liquid Glass for TikTok & Douyin",
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                androidx.compose.material3.Text(
+                    text = "Xiaomi HyperOS (Miuix) Floating Glass Bar",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MiuixColors.HyperBlue
                 )
             }
         }
+
+        // Miuix Feature Cards
+        MiuixCard(title = "Liquid Glass Engine") {
+            MiuixItem(
+                label = "iOS 26 & HyperOS Glass",
+                description = "Soft blur, specular highlights, lens refraction and dynamic tint background",
+                trailing = {
+                    androidx.compose.material3.Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = null,
+                        tint = MiuixColors.HyperBlue
+                    )
+                }
+            )
+        }
         
-        // Feature Cards
-        FeatureCard(
-            icon = Icons.Default.Star,
-            title = "Soft Glass Effect",
-            description = "iOS 26 style liquid glass with blur, lens refraction, specular highlights, and dynamic tint"
-        )
+        MiuixCard(title = "Floating Bottom Navigation Bar") {
+            MiuixItem(
+                label = "Capsule & Pill Bar",
+                description = "Smooth spring physics tab switching, shrink on scroll down, drag to switch tabs",
+                trailing = {
+                    androidx.compose.material3.Icon(
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = null,
+                        tint = MiuixColors.HyperBlue
+                    )
+                }
+            )
+        }
         
-        FeatureCard(
-            icon = Icons.Default.Settings,
-            title = "Floating Bottom Bar",
-            description = "Capsule-style floating bar with spring animations, shrink on scroll, drag-to-switch tabs"
-        )
+        MiuixCard(title = "Supported Apps") {
+            MiuixItem(
+                label = "TikTok & Douyin",
+                description = "TikTok Global (musically, trill) & Douyin (aweme, lite, speed)",
+                trailing = {
+                    androidx.compose.material3.Icon(
+                        imageVector = Icons.Default.Info,
+                        tint = MiuixColors.HyperBlue,
+                        contentDescription = null
+                    )
+                }
+            )
+        }
         
-        FeatureCard(
-            icon = Icons.Default.Info,
-            title = "Dual App Support",
-            description = "Works with TikTok Global (com.zhiliaoapp.musically, com.ss.android.ugc.trill) and Douyin (com.ss.android.ugc.aweme)"
-        )
-        
-        FeatureCard(
-            icon = Icons.Default.Refresh,
-            title = "Live Preview & Restart",
-            description = "Tune blur, tint, corner radius, pill style, and more with live preview. One tap to restart app"
-        )
-        
-        // Action Buttons
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        // Miuix Action Buttons
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Button(
-                onClick = { 
+            MiuixButton(
+                text = "Open Settings",
+                onClick = {
                     val intent = Intent(context, SettingsActivity::class.java)
                     context.startActivity(intent)
                 },
-                modifier = Modifier.weight(1f).height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                )
-            ) {
-                Text("Open Settings", fontSize = 16.sp, fontWeight = FontWeight.Medium)
-            }
+                icon = Icons.Default.Settings,
+                isPrimary = true
+            )
             
-            Button(
-                onClick = { 
-                    // Restart app intent or broadcast
+            MiuixButton(
+                text = "Restart TikTok / Douyin",
+                onClick = {
+                    AppRestartHelper.restartTikTokApps(context)
                 },
-                modifier = Modifier.weight(1f).height(56.dp),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                )
-            ) {
-                Text("Restart TikTok", fontSize = 16.sp, fontWeight = FontWeight.Medium)
-            }
-        }
-        
-        // Status
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "Requires: Android 13+, Root, LSPosed/Vector (API 102)",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-            
-            Text(
-                text = "Not affiliated with TikTok, ByteDance, or Meta",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
+                icon = Icons.Default.Refresh,
+                isPrimary = false
             )
         }
-    }
-}
 
-@Composable
-fun FeatureCard(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    description: String
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(28.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-            
+        // Footer Status
+        MiuixCard {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
-                    text = title,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                androidx.compose.material3.Text(
+                    text = "Requires: Android 13+, Root, LSPosed/Vector (API 102)",
+                    fontSize = 12.sp,
+                    color = MiuixColors.TextSecondary,
+                    textAlign = TextAlign.Center
                 )
-                Text(
-                    text = description,
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2
+                androidx.compose.material3.Text(
+                    text = "HyperOS (Miuix) Design • Not affiliated with TikTok or ByteDance",
+                    fontSize = 11.sp,
+                    color = MiuixColors.TextSecondary,
+                    textAlign = TextAlign.Center
                 )
             }
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }

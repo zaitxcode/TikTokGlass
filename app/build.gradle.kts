@@ -1,17 +1,17 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose") version "2.1.0"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.2.10"
 }
 
 android {
     namespace = "com.zaitxcode.tiktokglass"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.zaitxcode.tiktokglass"
         minSdk = 33
-        targetSdk = 35
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0.0"
 
@@ -49,9 +49,9 @@ android {
     // Force Kotlin stdlib version to avoid conflicts with transitive dependencies
     configurations.all {
         resolutionStrategy {
-            force("org.jetbrains.kotlin:kotlin-stdlib:2.1.0")
-            force("org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.1.0")
-            force("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.0")
+            force("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")
+            force("org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.10")
+            force("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.10")
         }
     }
 }
@@ -84,8 +84,8 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.0")
 
     // Xposed API - using libxposed from mavenCentral (like WhatsAppGlass)
-    compileOnly("io.github.libxposed:api:101.0.0")
-    implementation("io.github.libxposed:service:101.0.0")
+    compileOnly("io.github.libxposed:api:102.0.0")
+    implementation("io.github.libxposed:service:102.0.0")
 
     // Coil for image loading
     implementation("io.coil-kt:coil-compose:2.7.0")

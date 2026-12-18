@@ -4,41 +4,28 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.zaitxcode.tiktokglass.ui.miuix.*
 import com.zaitxcode.tiktokglass.ui.theme.TikTokGlassTheme
+import com.zaitxcode.tiktokglass.utils.AppRestartHelper
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 class SettingsActivity : ComponentActivity() {
     
@@ -48,12 +35,12 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            TikTokGlassTheme {
-                Surface(
+            TikTokGlassTheme(themeMode = viewModel.themeMode) {
+                androidx.compose.material3.Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.surface
+                    color = MaterialTheme.colorScheme.background
                 ) {
-                    SettingsScreen(viewModel = viewModel)
+                    SettingsScreen(viewModel = viewModel, onBack = { finish() })
                 }
             }
         }
@@ -242,6 +229,12 @@ class SettingsViewModel : ViewModel() {
         viewModelScope.launch { SettingsRepository.setInteractionBarGlass(value) }
     }
     
+    fun restartApps(context: android.content.Context) {
+        viewModelScope.launch { 
+            AppRestartHelper.restartTikTokApps(context)
+        }
+    }
+
     fun resetToDefaults() {
         viewModelScope.launch { SettingsRepository.resetToDefaults() }
         loadSettings()
@@ -250,34 +243,48 @@ class SettingsViewModel : ViewModel() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(0.dp)
-    ) {
-        TopAppBar(
-            title = { Text("TikTokGlass Settings") },
-            navigationIcon = {
-                IconButton(onClick = { /* finish activity */ }) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "Back"
+fun SettingsScreen(
+    viewModel: SettingsViewModel,
+    onBack: () -> Unit
+) {
+    val scrollState = rememberScrollState()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "TikTokGlass",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp
                     )
-                }
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
             )
-        )
-        
+        }
+    ) { innerPadding ->
+        val context = LocalContext.current
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+                .padding(innerPadding)
+                .verticalScroll(scrollState)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            SettingsSection(title = "Glass Appearance") {
-                SettingSlider(
+            // Glass Appearance Card (Miuix)
+            MiuixCard(title = "Glass Appearance") {
+                MiuixSlider(
                     label = "Blur Radius",
                     value = viewModel.blurRadius,
                     valueRange = 0f..50f,
@@ -285,21 +292,21 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                     unit = "px"
                 )
                 
-                SettingSlider(
+                MiuixSlider(
                     label = "Tint Intensity",
                     value = viewModel.tintIntensity,
                     valueRange = 0f..1f,
                     onValueChange = viewModel::saveTintIntensity
                 )
                 
-                SettingSlider(
+                MiuixSlider(
                     label = "Glass Opacity",
                     value = viewModel.glassAlpha,
                     valueRange = 0f..1f,
                     onValueChange = viewModel::saveGlassAlpha
                 )
                 
-                SettingSlider(
+                MiuixSlider(
                     label = "Corner Radius",
                     value = viewModel.cornerRadius,
                     valueRange = 0f..100f,
@@ -307,14 +314,14 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                     unit = "dp"
                 )
                 
-                SettingSlider(
+                MiuixSlider(
                     label = "Specular Intensity",
                     value = viewModel.specularIntensity,
                     valueRange = 0f..1f,
                     onValueChange = viewModel::saveSpecularIntensity
                 )
                 
-                SettingSlider(
+                MiuixSlider(
                     label = "Shadow Elevation",
                     value = viewModel.shadowElevation,
                     valueRange = 0f..30f,
@@ -322,52 +329,59 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                     unit = "dp"
                 )
                 
-                SettingToggle(
-                    label = "Dark Theme",
-                    checked = viewModel.darkTheme,
-                    onCheckedChange = viewModel::saveDarkTheme
-                )
+                MiuixItem(label = "Dark Theme") {
+                    MiuixSwitch(
+                        checked = viewModel.darkTheme,
+                        onCheckedChange = viewModel::saveDarkTheme
+                    )
+                }
                 
-                SettingToggle(
-                    label = "Custom Tint Color",
-                    checked = viewModel.customTintEnabled,
-                    onCheckedChange = viewModel::saveCustomTintEnabled
-                )
+                MiuixItem(label = "Custom Tint Color") {
+                    MiuixSwitch(
+                        checked = viewModel.customTintEnabled,
+                        onCheckedChange = viewModel::saveCustomTintEnabled
+                    )
+                }
                 
-                SettingToggle(
-                    label = "Wallpaper-based Colors",
-                    checked = viewModel.wallpaperColors,
-                    onCheckedChange = viewModel::saveWallpaperColors
-                )
+                MiuixItem(label = "Wallpaper Colors") {
+                    MiuixSwitch(
+                        checked = viewModel.wallpaperColors,
+                        onCheckedChange = viewModel::saveWallpaperColors
+                    )
+                }
             }
             
-            SettingsSection(title = "Floating Bottom Bar") {
-                SettingDropdown(
+            // Floating Bottom Bar Settings (Miuix)
+            MiuixCard(title = "Floating Glass Bottom Bar") {
+                MiuixDropdown(
                     label = "Pill Style",
                     options = listOf("Auto (Tablet=Bar, Phone=Pill)", "Always Pill", "Always Bar"),
                     selectedIndex = viewModel.pillStyle,
                     onSelectedChange = viewModel::savePillStyle
                 )
                 
-                SettingToggle(
-                    label = "Shrink on Scroll Down",
-                    checked = viewModel.shrinkOnScroll,
-                    onCheckedChange = viewModel::saveShrinkOnScroll
-                )
+                MiuixItem(label = "Shrink on Scroll Down") {
+                    MiuixSwitch(
+                        checked = viewModel.shrinkOnScroll,
+                        onCheckedChange = viewModel::saveShrinkOnScroll
+                    )
+                }
                 
-                SettingToggle(
-                    label = "Drag to Switch Tabs",
-                    checked = viewModel.dragToSwitch,
-                    onCheckedChange = viewModel::saveDragToSwitch
-                )
+                MiuixItem(label = "Drag to Switch Tabs") {
+                    MiuixSwitch(
+                        checked = viewModel.dragToSwitch,
+                        onCheckedChange = viewModel::saveDragToSwitch
+                    )
+                }
                 
-                SettingToggle(
-                    label = "Haptic Feedback",
-                    checked = viewModel.hapticFeedback,
-                    onCheckedChange = viewModel::saveHapticFeedback
-                )
+                MiuixItem(label = "Haptic Feedback") {
+                    MiuixSwitch(
+                        checked = viewModel.hapticFeedback,
+                        onCheckedChange = viewModel::saveHapticFeedback
+                    )
+                }
                 
-                SettingSlider(
+                MiuixSlider(
                     label = "Animation Speed",
                     value = viewModel.animationSpeed,
                     valueRange = 0.1f..3f,
@@ -376,271 +390,88 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 )
             }
             
-            SettingsSection(title = "Theme") {
-                SettingDropdown(
-                    label = "Theme Mode",
+            // Theme Mode
+            MiuixCard(title = "Theme & Style") {
+                MiuixDropdown(
+                    label = "UI Theme",
                     options = listOf("System", "Light", "Dark", "AMOLED"),
                     selectedIndex = viewModel.themeMode,
                     onSelectedChange = viewModel::saveThemeMode
                 )
-                
-                SettingItem(
-                    label = "Accent Color",
-                    content = {
-                        Text(
-                            text = String.format("#%06X", viewModel.accentColor and 0xFFFFFF),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                )
             }
             
-            SettingsSection(title = "App-Specific Settings") {
-                SettingDropdown(
+            // App Specific Hooks
+            MiuixCard(title = "TikTok & Douyin Hooks") {
+                MiuixDropdown(
                     label = "TikTok Global Tab Style",
                     options = listOf("Default (5 tabs with Create)", "Compact (4 tabs)", "Minimal (3 tabs)"),
                     selectedIndex = viewModel.tiktokTabStyle,
                     onSelectedChange = viewModel::saveTikTokTabStyle
                 )
                 
-                SettingDropdown(
+                MiuixDropdown(
                     label = "Douyin Tab Style",
                     options = listOf("Default (5 tabs)", "Compact (4 tabs)", "Minimal (3 tabs)"),
                     selectedIndex = viewModel.douyinTabStyle,
                     onSelectedChange = viewModel::saveDouyinTabStyle
                 )
                 
-                SettingToggle(
-                    label = "Hide Native Bottom Bar",
-                    checked = viewModel.hideNativeBar,
-                    onCheckedChange = viewModel::saveHideNativeBar
-                )
+                MiuixItem(label = "Hide Native Bottom Bar") {
+                    MiuixSwitch(
+                        checked = viewModel.hideNativeBar,
+                        onCheckedChange = viewModel::saveHideNativeBar
+                    )
+                }
                 
-                SettingToggle(
-                    label = "Video Container Glass Effect",
-                    checked = viewModel.videoContainerGlass,
-                    onCheckedChange = viewModel::saveVideoContainerGlass
-                )
+                MiuixItem(label = "Video Container Glass Effect") {
+                    MiuixSwitch(
+                        checked = viewModel.videoContainerGlass,
+                        onCheckedChange = viewModel::saveVideoContainerGlass
+                    )
+                }
                 
-                SettingToggle(
-                    label = "Toolbar Glass Effect",
-                    checked = viewModel.toolbarGlass,
-                    onCheckedChange = viewModel::saveToolbarGlass
-                )
+                MiuixItem(label = "Toolbar Glass Effect") {
+                    MiuixSwitch(
+                        checked = viewModel.toolbarGlass,
+                        onCheckedChange = viewModel::saveToolbarGlass
+                    )
+                }
                 
-                SettingToggle(
-                    label = "Interaction Bar Glass Effect",
-                    checked = viewModel.interactionBarGlass,
-                    onCheckedChange = viewModel::saveInteractionBarGlass
-                )
+                MiuixItem(label = "Interaction Bar Glass Effect") {
+                    MiuixSwitch(
+                        checked = viewModel.interactionBarGlass,
+                        onCheckedChange = viewModel::saveInteractionBarGlass
+                    )
+                }
             }
             
-            SettingsSection(title = "Actions") {
-                SettingButton(
-                    label = "Restart TikTok/Douyin",
-                    onClick = { /* Send broadcast to restart app */ },
-                    icon = Icons.Default.Refresh
+            // Actions
+            MiuixCard(title = "Actions") {
+                val context = LocalContext.current
+                MiuixButton(
+                    text = "Restart TikTok / Douyin",
+                    onClick = { viewModel.restartApps(context) },
+                    icon = Icons.Default.Refresh,
+                    isPrimary = true
                 )
                 
-                SettingButton(
-                    label = "Reset to Defaults",
+                MiuixButton(
+                    text = "Reset Settings to Default",
                     onClick = { viewModel.resetToDefaults() },
                     icon = Icons.Default.Refresh,
+                    isPrimary = false,
                     isDestructive = true
                 )
             }
             
-            AboutSection()
-        }
-    }
-}
-
-@Composable
-fun SettingsSection(title: String, content: @Composable () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = title,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            content()
-        }
-    }
-}
-
-@Composable
-fun SettingItem(
-    label: String,
-    content: @Composable () -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(text = label, fontSize = 16.sp)
-        content()
-    }
-}
-
-@Composable
-fun SettingToggle(
-    label: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    SettingItem(label = label) {
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange
-        )
-    }
-}
-
-@Composable
-fun SettingSlider(
-    label: String,
-    value: Float,
-    valueRange: ClosedFloatingPointRange<Float>,
-    onValueChange: (Float) -> Unit,
-    unit: String = ""
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(text = label, fontSize = 16.sp)
-            Text(
-                text = if (unit.isNotBlank()) "${value.roundToInt()}$unit" else "%.1f".format(value),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Slider(
-            value = value,
-            onValueChange = onValueChange,
-            valueRange = valueRange,
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-}
-
-@Composable
-fun SettingDropdown(
-    label: String,
-    options: List<String>,
-    selectedIndex: Int,
-    onSelectedChange: (Int) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    SettingItem(label = label) {
-        Box {
-            TextButton(onClick = { expanded = true }) {
-                Text(
-                    text = options.getOrElse(selectedIndex) { "" },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            // Footer Info
+            MiuixCard(title = "About TikTokGlass") {
+                MiuixItem(label = "Version", trailing = { Text("1.0.0", color = MiuixColors.TextSecondary, fontSize = 14.sp) })
+                MiuixItem(label = "Design", trailing = { Text("HyperOS (Miuix)", color = MiuixColors.HyperBlue, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) })
+                MiuixItem(label = "Compatibility", trailing = { Text("Android 13+, LSPosed", color = MiuixColors.TextSecondary, fontSize = 14.sp) })
             }
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false }
-            ) {
-                options.forEachIndexed { index, option ->
-                    DropdownMenuItem(
-                        text = { Text(text = option) },
-                        onClick = {
-                            onSelectedChange(index)
-                            expanded = false
-                        }
-                    )
-                }
-            }
-        }
-    }
-}
 
-@Composable
-fun SettingButton(
-    label: String,
-    onClick: () -> Unit,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    isDestructive: Boolean = false
-) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (isDestructive) 
-                MaterialTheme.colorScheme.errorContainer 
-            else 
-                MaterialTheme.colorScheme.primaryContainer,
-            contentColor = if (isDestructive)
-                MaterialTheme.colorScheme.onErrorContainer
-            else
-                MaterialTheme.colorScheme.onPrimaryContainer
-        )
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(text = label, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            Spacer(modifier = Modifier.height(24.dp))
         }
-    }
-}
-
-@Composable
-fun AboutSection() {
-    SettingsSection(title = "About") {
-        SettingItem(
-            label = "Version",
-            content = {
-                Text(
-                    text = "1.0.0",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        )
-        
-        SettingItem(
-            label = "Requires",
-            content = {
-                Text(
-                    text = "Android 13+, Root, LSPosed/Vector (API 102)",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        )
-        
-        SettingItem(
-            label = "Disclaimer",
-            content = {
-                Text(
-                    text = "Not affiliated with TikTok, ByteDance, or Meta",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp
-                )
-            }
-        )
     }
 }

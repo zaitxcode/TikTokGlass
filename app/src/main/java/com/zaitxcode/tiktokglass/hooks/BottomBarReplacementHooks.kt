@@ -126,6 +126,7 @@ object BottomBarReplacementHooks {
             listOf(TIKTOK_BOTTOM_NAV_BAR, TIKTOK_TAB_BAR_LAYOUT, TIKTOK_MAIN_TAB_VIEW)
         }
 
+        var hooked = false
         for (className in bottomBarClasses) {
             try {
                 val clazz = classLoader.loadClass(className)
@@ -138,6 +139,7 @@ object BottomBarReplacementHooks {
                     // Hide native bar but keep it in hierarchy for touch handling
                     nativeBar.visibility = View.INVISIBLE
                     nativeBar.alpha = 0f
+                    nativeBar.setLayerType(View.LAYER_TYPE_NONE, null)
                     chain.proceed()
                 }
                 
@@ -154,11 +156,27 @@ object BottomBarReplacementHooks {
                     chain.proceed()
                 }
                 
+                // Also hook onAttachedToWindow to hide immediately
+                val onAttachedMethod = clazz.getDeclaredMethod("onAttachedToWindow")
+                xposed.hook(onAttachedMethod).intercept { chain ->
+                    val nativeBar = chain.thisObject as View
+                    nativeBar.visibility = View.INVISIBLE
+                    nativeBar.alpha = 0f
+                    chain.proceed()
+                }
+                
                 Log.i(TAG, "Hidden native bottom bar: $className")
+                hooked = true
                 break
             } catch (e: Exception) {
                 Log.e(TAG, "Native bar class $className not found: ${e.message}")
             }
+        }
+        
+        // If no known class worked, try to find ANY bottom navigation view in the hierarchy
+        if (!hooked) {
+            Log.w(TAG, "No known bottom bar class found, trying fallback...")
+            // The glass bar will still be injected and brought to front
         }
     }
 

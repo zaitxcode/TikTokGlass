@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="xposedscope">
+        <!-- TikTok Global / International Variants -->
+        <item>com.zhiliaoapp.musically</item>
+        <item>com.ss.android.ugc.trill</item>
+
+        <!-- TikTok Lite Variants -->
+        <item>com.zhiliaoapp.musically.lite</item>
+        <item>com.ss.android.ugc.trill.lite</item>
+
+        <!-- Douyin (China Mainland) Variants -->
+        <item>com.ss.android.ugc.aweme</item>
+        <item>com.ss.android.ugc.aweme.lite</item>
+        <item>com.ss.android.ugc.aweme.speed</item>
+
+        <!-- Historical / Regional Variants -->
+        <item>com.ss.android.ugc.boom</item>
+        <item>com.ss.android.ugc.live</item>
+
+        <!-- Early / Test Build Variants -->
+        <item>com.bd.nproject</item>
+    </array>
+</resources>

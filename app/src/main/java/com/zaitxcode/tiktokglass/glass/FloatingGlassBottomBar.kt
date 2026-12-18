@@ -89,6 +89,9 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
         setupTabsForCurrentApp()
         setWillNotDraw(false)
         ViewCompat.setLayerType(this, ViewCompat.LAYER_TYPE_HARDWARE, null)
+        
+        // Ensure we're drawn on top
+        setZ(1000f)
     }
     
     private fun initDimensions() {
@@ -105,9 +108,11 @@ class FloatingGlassBottomBar @JvmOverloads constructor(
         cornerRadius = (28 * displayMetrics.density)
         pillCornerRadius = (100 * displayMetrics.density) // Fully rounded pill
         
-        // Configure glass engine
-        glassEngine.setBlurRadius(blurRadius)
-        glassEngine.setTintColor(glassTintColor, glassTintIntensity)
+        // Configure glass engine - iOS 26 liquid glass style
+        glassEngine.setBlurRadius(30f) // Stronger blur
+        glassEngine.setTintColor(GlassColor.fromHex(0xFFFFFFFF), 0.08f) // Very subtle white tint
+        glassEngine.setGlassAlpha(0.9f) // High transparency
+        glassEngine.setDarkTheme(true) // Dark theme for TikTok
     }
     
     private fun initAnimators() {

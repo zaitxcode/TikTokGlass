@@ -11,16 +11,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFF007AFF), // iOS Blue
+    primary = Color(0xFF007DFF), // HyperOS Blue
     primaryContainer = Color(0xFF0056CC),
     secondary = Color(0xFF5E5CE6), // iOS Purple
     secondaryContainer = Color(0xFF4A48E6),
     tertiary = Color(0xFF34C759), // iOS Green
     tertiaryContainer = Color(0xFF2EB850),
     surface = Color(0xFF1C1C1E),
-    surfaceContainer = Color(0xFF2C2C2E),
-    surfaceContainerHigh = Color(0xFF3A3A3C),
-    surfaceContainerHighest = Color(0xFF48484A),
+    surfaceContainer = Color(0xFF242426),
+    surfaceContainerHigh = Color(0xFF2C2C2E),
+    surfaceContainerHighest = Color(0xFF3A3A3C),
     onSurface = Color(0xFFFFFFFF),
     onSurfaceVariant = Color(0xFFB0B0B0),
     outline = Color(0xFF5A5A5A),
@@ -32,16 +32,16 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFF007AFF),
+    primary = Color(0xFF007DFF),
     primaryContainer = Color(0xFFCCE4FF),
     secondary = Color(0xFF5E5CE6),
     secondaryContainer = Color(0xFFE8E7FF),
     tertiary = Color(0xFF34C759),
     tertiaryContainer = Color(0xFFD1FAD1),
     surface = Color(0xFFFFFFFF),
-    surfaceContainer = Color(0xFFF2F2F7),
-    surfaceContainerHigh = Color(0xFFE5E5EA),
-    surfaceContainerHighest = Color(0xFFD1D1D6),
+    surfaceContainer = Color(0xFFF7F7F9),
+    surfaceContainerHigh = Color(0xFFEFEFEF),
+    surfaceContainerHighest = Color(0xFFE5E5EA),
     onSurface = Color(0xFF000000),
     onSurfaceVariant = Color(0xFF4A4A4A),
     outline = Color(0xFFC6C6C8),
@@ -53,7 +53,7 @@ private val LightColorScheme = lightColorScheme(
 )
 
 private val AmoledColorScheme = darkColorScheme(
-    primary = Color(0xFF007AFF),
+    primary = Color(0xFF007DFF),
     primaryContainer = Color(0xFF0056CC),
     secondary = Color(0xFF5E5CE6),
     secondaryContainer = Color(0xFF4A48E6),
